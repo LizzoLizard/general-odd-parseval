@@ -7,8 +7,8 @@ authors:
     affiliation: "Rowan University"
 type: software
 date-released: 2026-11-29
-doi: "10.5281/zenodo.24656330"
-version: "v1.0.0"
+doi: "10.5281/zenodo.24656329"
+version: "v2.0.0"
 license: MIT
 keywords:
   - Boolean functions
@@ -33,5 +33,5 @@ preferred-citation:
       given-names: "Daniel Ayomide"
       affiliation: "Rowan University"
   year: 2026
-  doi: "10.5281/zenodo.24656330"
+  doi: "10.5281/zenodo.24656329"
   notes: "Preprint"
