@@ -30,7 +30,7 @@ A Standalone Pure-Lean~4 Formalization}
 
 \author{Daniel Ayomide Shittu\thanks{Email: \texttt{ologicstudy@gmail.com}. Standalone Lean~4.15.0 formalization and one-command verification package archived with this preprint at \url{https://doi.org/10.5281/zenodo.24656330} and \url{https://github.com/LizzoLizard/general-odd-parseval}. This paper is licensed under CC~BY~4.0; the code is MIT.}\\
 Rowan University, Glassboro, NJ, USA}
-\date{Preprint, version~1 (November 2026)}
+\date{Preprint, version~2 (November 2026)}
 
 \begin{document}
 \maketitle
@@ -186,6 +186,29 @@ For every $M \in \N$, there exists $m \ge 3$ with $n = 2m + 1 \ge M$ such that \
 \]
 \end{theorem}
 
+\section{Which Odd Dimensions Are Covered?}\label{sec:coverage}
+The infinite-family theorems use only the $0 \to 1$ transitions of the bit sequence $b_m = q(m) \bmod 2$. Applying Master Theorems I-B and II directly at the balanced peak $B = B_{\mathrm{bal}}(2m+1)$ covers more dimensions. We checked their exact hypotheses (the inequalities \eqref{eq:tierA-bal} and that of Theorem~II, in exact integer arithmetic) for every $m$ with $3 \le m \le 4000$, that is, every odd $n$ with $7 \le n \le 8001$. In this range, $n = 2m + 1$ is covered if and only if
+\[
+  b_{m+1} = 1 \quad\text{(Tier A)} \qquad\text{or}\qquad (b_m, b_{m+1}, b_{m+2}) = (0, 0, 1) \quad\text{(Tier B only)},
+\]
+where $b_j$ is the $j$-th bit of $\sqrt{2}$ in the indexing above ($q(j) = \lfloor 2^{j-2}\sqrt{2} \rfloor$ ends in $b_j$). In particular the covered odd $n \le 41$ are exactly the eleven of Table~\ref{tab:corollaries}, and the uncovered ones are $11, 15, 19, 21, 23, 25, 31$. No dimension in this range gains more than $2$: no larger admissible peak satisfies either inequality.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Odd $n$ up to & Covered & Share \\
+\midrule
+$201$ & $68 / 98$ & $69.4\%$ \\
+$1{,}001$ & $319 / 498$ & $64.1\%$ \\
+$2{,}001$ & $625 / 998$ & $62.6\%$ \\
+$8{,}001$ & $2{,}486 / 3{,}998$ & $62.2\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+If the binary digits of $\sqrt{2}$ behave like independent fair bits, the covered share tends to $\tfrac12 + \tfrac18 = \tfrac58$, in line with the table. Proving this would require base-$2$ normality of $\sqrt{2}$, which is open; the best known unconditional results only bound the number of $1$-bits among the first $N$ digits from below by about $\sqrt{N}$~\cite{BBCP2004}. So ``infinitely many'' is essentially the strongest unconditional statement this method can give. The digit criterion above is a computational observation and is not part of the Lean formalization; the scripts \code{analysis/coverage.py} and \code{analysis/criterion.py} in the repository reproduce it in under a minute.
+
 \section{Kernel-Verified Corollaries and Lean~4.15.0 Audit}
 All results in this paper are formalized and machine-checked in the single standalone file \code{GeneralOddParseval.lean} ($2{,}423$ lines, zero Mathlib, zero external imports, zero \code{sorry}, zero \code{native\_decide}, zero \code{set\_option}). Table~\ref{tab:corollaries} lists the eleven concrete odd-dimension balanced Parseval exclusions verified directly in the Lean~4.15.0 kernel.
 
@@ -221,6 +244,7 @@ To reproduce the entire verification independently with Lean~4.15.0 installed, r
 \bibitem{MacWilliamsSloane1977} F.~J.~MacWilliams and N.~J.~A.~Sloane, \emph{The Theory of Error-Correcting Codes}, North-Holland, 1977.
 \bibitem{Mykkeltveit1980} J.~Mykkeltveit, \emph{The covering radius of the $(128,8)$ Reed--Muller code is $56$}, IEEE Trans.\ Inform.\ Theory 26 (1980), 359--362.
 \bibitem{Shittu2026nl242} D.~A.~Shittu, \emph{No Balanced $9$-Variable Boolean Function Has Nonlinearity $242$: Spectral-Phase Obstructions, Formalized Exclusions, and Exact Certificates}, Zenodo DOI: \texttt{10.5281/zenodo.24447815}, 2026.
+\bibitem{BBCP2004} D.~H.~Bailey, J.~M.~Borwein, R.~E.~Crandall and C.~Pomerance, \emph{On the binary expansions of algebraic numbers}, J.\ Th\'eor.\ Nombres Bordeaux 16 (2004), 487--518.
 \end{thebibliography}
 
 \end{document}

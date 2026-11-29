@@ -28,6 +28,7 @@ no `native_decide`, no `set_option`, no custom axioms.
 | `formalization.yaml` | Machine-readable summary of what is formalized ([formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml) format). |
 | `verify.sh` | Runs every check below. |
 | `lakefile.toml`, `lean-toolchain` | Lake configuration; Lean v4.15.0. |
+| `analysis/` | Which odd dimensions the cascade theorems cover (computational; see below). |
 | `docs/` | The project page (GitHub Pages). |
 | `.github/workflows/lean.yml` | GitHub Actions: validates `formalization.yaml` and runs `./verify.sh` on every push. |
 
@@ -53,6 +54,21 @@ theorem infinitely_many_odd_beat_balanced_parseval (M : Nat) :
       ¬ ∃ F : Vec (2 * m + 1) → Bool,
           isBalanced (2 * m + 1) F ∧ hasNonlinearityAtLeast (2 * m + 1) F (parsevalBalNL m)
 ```
+
+## Which odd dimensions are covered?
+
+Applying the two cascade theorems directly at the balanced Parseval peak covers more than the
+infinite families. Checking their exact hypotheses for every odd n from 7 to 8001 (`analysis/`) gives:
+
+- **Coverage:** 2,486 of 3,998 odd n (62.2%). Up to 41 the covered n are exactly the eleven listed above;
+  11, 15, 19, 21, 23, 25 and 31 are not covered. No dimension gains more than 2.
+- **Digit rule:** writing b_j for the last bit of ⌊2^(j−2)√2⌋, n = 2m + 1 is covered exactly when
+  b_{m+1} = 1 (Tier A) or (b_m, b_{m+1}, b_{m+2}) = (0, 0, 1) (Tier B). No exceptions up to n = 8001.
+- **Density:** if the binary digits of √2 behave like random bits, the share tends to 1/2 + 1/8 = 5/8.
+  Proving that would need base-2 normality of √2, which is open, so "infinitely many" is essentially
+  the best unconditional statement this method can give.
+
+This part is computational and not formalized in Lean.
 
 ## Relation to earlier results
 
