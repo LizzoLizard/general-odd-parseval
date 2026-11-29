@@ -1,0 +1,28 @@
+{
+    "challenge_module": "Challenge",
+    "solution_module": "Solution",
+    "theorem_names": [
+        "GeneralOddParsevalChallenge.unconstrained_exact_residue",
+        "GeneralOddParsevalChallenge.balanced_tierA_no_nl",
+        "GeneralOddParsevalChallenge.balanced_tierB_no_nl",
+        "GeneralOddParsevalChallenge.parsevalBalPeak_exact",
+        "GeneralOddParsevalChallenge.infinitely_many_odd_beat_balanced_parseval",
+        "GeneralOddParsevalChallenge.infinitely_many_odd_unconstrained_zero_free",
+        "GeneralOddParsevalChallenge.no_balanced_7var_nl58",
+        "GeneralOddParsevalChallenge.no_balanced_9var_nl244",
+        "GeneralOddParsevalChallenge.no_balanced_13var_nl4050",
+        "GeneralOddParsevalChallenge.no_balanced_17var_nl65354",
+        "GeneralOddParsevalChallenge.no_balanced_27var_nl67103070",
+        "GeneralOddParsevalChallenge.no_balanced_29var_nl268423870",
+        "GeneralOddParsevalChallenge.no_balanced_33var_nl4294920954",
+        "GeneralOddParsevalChallenge.no_balanced_35var_nl17179776502",
+        "GeneralOddParsevalChallenge.no_balanced_37var_nl68719291372",
+        "GeneralOddParsevalChallenge.no_balanced_39var_nl274877536216",
+        "GeneralOddParsevalChallenge.no_balanced_41var_nl1099510886320"
+    ],
+    "permitted_axioms": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+    ]
+}

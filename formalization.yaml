@@ -1,0 +1,165 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "general-odd-parseval"
+  description: >-
+    Lean 4 proof that infinitely many odd dimensions n = 2m + 1 admit no balanced Boolean
+    function reaching the balanced Parseval nonlinearity ceiling, and that in infinitely many odd
+    dimensions every Boolean function reaching that ceiling has a Walsh spectrum with no zeros
+    (W_F(a) = 4 mod 8). Includes the general 2-adic cascade theorems behind these results and
+    eleven explicit cases n = 7, 9, 13, 17, 27, 29, 33, 35, 37, 39, 41.
+  authors: ["Daniel Ayomide Shittu"]
+  responsible_maintainers: ["Daniel Ayomide Shittu"]
+  license: "MIT"
+
+sources:
+  - title: "Unconditional Infinite Families of Odd Dimensions Beating the Balanced Parseval Bound and Forcing Zero-Free Walsh Spectra"
+    authors: ["Daniel Ayomide Shittu"]
+    type: "original-proof"
+    location: "paper/paper.tex"
+    relationship: "formalizes"
+    note: "New result, first presented in this bundle. The Lean proof is lean/GeneralOddParseval.lean."
+    author_endorsement: "participated"
+  - title: "The covering radius of the (128,8) Reed-Muller code is 56"
+    authors: ["S. J. Mykkeltveit"]
+    id: "IEEE Trans. Inf. Theory 26 (1980) 359-362"
+    type: "article"
+    relationship: "independently-proves"
+    note: "Implies nl <= 56 for every 7-variable function; the n = 7 corollary here is a reproof."
+    author_endorsement: "not-contacted"
+  - title: "The Covering Radius of the Reed--Muller Code RM(1,9) is 242"
+    id: "arXiv:2610.17871"
+    type: "article"
+    relationship: "independently-proves"
+    note: "Implies nl <= 242 for every 9-variable function, which contains the n = 9 corollary here (see also arXiv:2611.00890)."
+    author_endorsement: "not-contacted"
+  - title: "The maximum nonlinearity of a balanced nine-variable Boolean function is 240"
+    authors: ["Daniel Ayomide Shittu"]
+    id: "https://doi.org/10.5281/zenodo.24447815"
+    type: "original-proof"
+    relationship: "background"
+    note: "The author's exact result nl_bal(9) = 240, which supersedes the n = 9 corollary here."
+    author_endorsement: "participated"
+
+classification:
+  arxiv: ["cs.IT", "math.CO", "cs.CR"]
+  msc2020: ["94D10", "94A60", "06E30"]
+
+status:
+  scope: >-
+    All 17 public theorems of lean/GeneralOddParseval.lean are proved with no hypotheses beyond
+    those in their statements. No lower bounds (constructions) are formalized, so the explicit
+    cases are upper bounds only.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: "GeneralOddParsevalChallenge.infinitely_many_odd_beat_balanced_parseval"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "GeneralOddParsevalChallenge.infinitely_many_odd_unconstrained_zero_free"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "GeneralOddParsevalChallenge.unconstrained_exact_residue"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "GeneralOddParsevalChallenge.balanced_tierA_no_nl"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "GeneralOddParsevalChallenge.balanced_tierB_no_nl"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+
+fidelity:
+  divergences: >-
+    None. Definitions are elementary (Fin n -> Bool vectors, Hamming distance to affine functions,
+    Walsh transform as an explicit sum, sqrtStep as an exact digit recursion for floor(2^(m-2) sqrt 2))
+    rather than Mathlib's, and are stated in lean/ChallengeDefs.lean.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: "No independent peer review recorded here."
+
+alignment:
+  namespace: "GeneralOddParsevalChallenge"
+  statements:
+    - source: "Master Theorem I-A (unconstrained 2-adic rigidity)"
+      lean: "unconstrained_exact_residue"
+      module: "Solution"
+      status: "proved"
+    - source: "Master Theorem I-B (balanced Tier-A cascade)"
+      lean: "balanced_tierA_no_nl"
+      module: "Solution"
+      status: "proved"
+    - source: "Master Theorem II (balanced Tier-B hyperplane descent)"
+      lean: "balanced_tierB_no_nl"
+      module: "Solution"
+      status: "proved"
+    - source: "Exactness of the balanced Parseval peak"
+      lean: "parsevalBalPeak_exact"
+      module: "Solution"
+      status: "proved"
+    - source: "Infinite-family Theorem 1"
+      lean: "infinitely_many_odd_beat_balanced_parseval"
+      module: "Solution"
+      status: "proved"
+    - source: "Infinite-family Theorem 2"
+      lean: "infinitely_many_odd_unconstrained_zero_free"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary, n = 7"
+      lean: "no_balanced_7var_nl58"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary, n = 9"
+      lean: "no_balanced_9var_nl244"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary, n = 13"
+      lean: "no_balanced_13var_nl4050"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary, n = 17"
+      lean: "no_balanced_17var_nl65354"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary, n = 27"
+      lean: "no_balanced_27var_nl67103070"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary, n = 29"
+      lean: "no_balanced_29var_nl268423870"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary, n = 33"
+      lean: "no_balanced_33var_nl4294920954"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary, n = 35"
+      lean: "no_balanced_35var_nl17179776502"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary, n = 37"
+      lean: "no_balanced_37var_nl68719291372"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary, n = 39"
+      lean: "no_balanced_39var_nl274877536216"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary, n = 41"
+      lean: "no_balanced_41var_nl1099510886320"
+      module: "Solution"
+      status: "proved"

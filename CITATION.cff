@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using the following metadata."
+title: "Unconditional Infinite Families of Odd Dimensions Beating the Balanced Parseval Bound and Forcing Zero-Free Walsh Spectra"
+authors:
+  - family-names: "Shittu"
+    given-names: "Daniel Ayomide"
+    affiliation: "Rowan University"
+type: software
+date-released: 2026-11-29
+version: "v2.0.0"
+license: MIT
+keywords:
+  - Boolean functions
+  - Balanced Boolean functions
+  - Nonlinearity
+  - Walsh-Hadamard transform
+  - Reed-Muller codes
+  - Cryptography
+  - Lean 4
+  - Formal verification
+repository-code: "https://github.com/LizzoLizard/general-odd-parseval"
+url: "https://lizzolizard.github.io/general-odd-parseval/"
+abstract: >-
+  For infinitely many odd n = 2m + 1, no balanced Boolean function on n variables reaches the
+  balanced Parseval nonlinearity ceiling, and for infinitely many odd n every function reaching
+  that ceiling has a zero-free Walsh spectrum (W_F(a) = 4 mod 8). Paper and complete Lean 4 proof.

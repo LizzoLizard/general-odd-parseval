@@ -1,0 +1,225 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\nl}{\mathrm{nl}}
+\newcommand{\nlbal}{\mathrm{nl}_{\mathrm{bal}}}
+\newcommand{\wt}{\mathrm{wt}}
+\DeclareRobustCommand{\code}[1]{{\ttfamily\small\renewcommand{\_}{\textunderscore\allowbreak}#1}}
+
+\title{Unconditional Infinite Families of Odd Dimensions Beating the Balanced Parseval Bound and Forcing Zero-Free Walsh Spectra:\\
+A Standalone Pure-Lean~4 Formalization}
+
+\author{Daniel Ayomide Shittu\thanks{Email: \texttt{ologicstudy@gmail.com}. Standalone Lean~4.15.0 formalization and one-command verification package archived with this preprint.}}
+\date{Preprint, version~1 (November 2026)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an odd integer $n = 2m + 1 \ge 5$, let $q(m) = \lfloor 2^{m-2}\sqrt{2} \rfloor$, so that the classical balanced Parseval Walsh peak is $B_{\mathrm{bal}}(n) = 4(q(m) + 1)$ and the corresponding balanced Parseval nonlinearity ceiling is
+\[
+  \mathrm{parsevalBalNL}(m) \;=\; 2^{2m} - 2(q(m) + 1).
+\]
+We develop a unified $2$-adic Reed--Muller Walsh-cascade framework and prove \textbf{two unconditional infinite-family theorems} for odd-variable Boolean functions using only elementary binary-transition irrationality of $\sqrt{2}$ (zero computational search, zero linear programming, zero case classification):
+\begin{enumerate}[nosep]
+  \item \textbf{Infinitely Many Odd Dimensions Strictly Beat Balanced Parseval} (\code{infinitely\_many\_odd\_beat\_balanced\_parseval}): for every $M \in \N$, there exists an odd dimension $n = 2m + 1 \ge M$ such that no balanced $n$-variable Boolean function achieves nonlinearity $\mathrm{parsevalBalNL}(m)$ (equivalently, $\nlbal(n) \le \mathrm{parsevalBalNL}(m) - 2$).
+  \item \textbf{Infinitely Many Odd Dimensions Force Completely Zero-Free Walsh Spectra Even for Unbalanced Functions} (\code{infinitely\_many\_odd\_unconstrained\_zero\_free}): for every $M \in \N$, there exists an odd dimension $n = 2m + 1 \ge M$ such that \emph{every} (even unbalanced) Boolean function $F : \F_2^n \to \F_2$ attaining $\nl(F) \ge \mathrm{parsevalBalNL}(m)$ must satisfy $W_F(a) \equiv 4 \pmod 8$ for all $a \in \F_2^n$, and in particular $W_F(a) \neq 0$ everywhere.
+\end{enumerate}
+Alongside the Tier-A $2$-adic Reed--Muller cascade (arbitrary $2$-adic valuation $k = v_2(B) \ge 2$), we prove a sharper \textbf{Tier-B Hyperplane $L$-Descent Master Theorem} (\code{balanced\_tierB\_no\_nl}) for peaks $B \equiv 4 \pmod 8$, exploiting an involutive linear hyperplane shear onto $L = v^\perp$ (where $v = \bigoplus_{F(x)=1} x$ is the support XOR) to recurse on $W_F|_L \equiv 0 \pmod 8$. As concrete corollaries, we machine-verify strict Parseval exclusions across eleven odd dimensions $n \in \{7, 9, 13, 17, 27, 29, 33, 35, 37, 39, 41\}$, including $n = 27$ ($\nlbal(27) \le 67{,}103{,}068$) and $n = 33$ ($\nlbal(33) \le 4{,}294{,}920{,}952$) via Tier-B descent and $n = 41$ ($\nlbal(41) \le 1{,}099{,}510{,}886{,}318$, valuation $k = 5$).
+
+Every definition and theorem is formalized from first principles in a single standalone file \code{GeneralOddParseval.lean} ($2{,}423$ lines, $17$ audited public theorems) verified under \textbf{Lean~4.15.0} with \textbf{zero Mathlib}, \textbf{zero external imports}, \textbf{zero \code{sorry}}, \textbf{zero \code{native\_decide}}, \textbf{zero \code{set\_option}}, and strictly standard kernel axioms.
+\end{abstract}
+
+\section{Introduction}
+Let $F : \F_2^n \to \F_2$ be an $n$-variable Boolean function. Its \emph{Walsh--Hadamard transform} is
+\[
+  W_F(a) \;=\; \sum_{x \in \F_2^n} (-1)^{F(x) \oplus a \cdot x}, \qquad a \in \F_2^n,
+\]
+and its \emph{nonlinearity} is $\nl(F) = 2^{n-1} - \frac{1}{2}\max_{a \in \F_2^n} |W_F(a)|$. A function $F$ is \emph{balanced} if $W_F(0) = 0$. Denote by $\nlbal(n)$ the maximum nonlinearity of a balanced $n$-variable Boolean function.
+
+By Parseval's identity, $\sum_{a \in \F_2^n} W_F(a)^2 = 2^{2n}$, so $\max_a |W_F(a)| \ge 2^{n/2}$ for every Boolean function. When $n = 2m + 1 \ge 5$ is odd, $2^{n/2} = 2^m \sqrt{2}$ is irrational, and for every balanced function on $n \ge 2$ variables we have $4 \mid W_F(a)$ for all $a \in \F_2^n$. Writing $q(m) = \lfloor 2^{m-2}\sqrt{2} \rfloor$, the smallest multiple of $4$ strictly exceeding $2^{n/2}$ is
+\[
+  B_{\mathrm{bal}}(2m+1) \;=\; 4(q(m) + 1),
+\]
+giving the classical \emph{balanced Parseval nonlinearity ceiling}
+\[
+  \mathrm{parsevalBalNL}(m) \;=\; 2^{2m} - 2(q(m) + 1).
+\]
+A natural structural question is: \emph{in which odd dimensions $n = 2m+1$ can the balanced Parseval ceiling $\mathrm{parsevalBalNL}(m)$ be ruled out unconditionally by pure $2$-adic Walsh-spectrum obstructions, and what spectral rigidity is forced even on unbalanced functions attaining that ceiling?}
+
+In this paper we give a completely elementary, self-contained, and machine-checked answer. Our proof combines three classical ingredients—discrete Walsh differences, Reed--Muller minimum distance, and Parseval energy accounting—with an elementary pure-natural-number analysis of the binary expansion of $\sqrt{2}$, avoiding real analysis, floating-point bounds, linear programming, or exhaustive search.
+
+\section{Discrete Walsh Differences and Universal Reed--Muller Distance}
+For any function $g : \F_2^n \to \Z$ and vector $d \in \F_2^n$, define the forward difference $(\Delta_d g)(a) = g(a \oplus d) - g(a)$, and for a list of directions $d_1, \dots, d_r \in \F_2^n$, define the iterated difference $\Delta_{d_1, \dots, d_r} g$.
+
+\begin{lemma}[Universal Difference Divisibility; \code{diffs\_walshBool\_dvd}]
+For every $n \ge 1$, every Boolean function $F : \F_2^n \to \F_2$, every list of $r$ directions $d_1, \dots, d_r \in \F_2^n$, and every $a \in \F_2^n$,
+\[
+  2^{r+1} \;\Big|\; (\Delta_{d_1, \dots, d_r} W_F)(a).
+\]
+\end{lemma}
+
+If $2^j \mid W_F(a)$ for all $a \in \F_2^n$, then dividing $W_F$ by $2^j$ and reducing modulo~$2$ produces a Boolean indicator $g(a) = (W_F(a) / 2^j) \bmod 2$ whose iterated differences of order $j$ vanish modulo~$2$, meaning $\deg(g) \le j - 1$, i.e., $g \in \mathrm{RM}(j-1, n)$. By the classical minimum distance of binary Reed--Muller codes (proved inductively from first principles in \code{rm\_min\_distance}):
+
+\begin{lemma}[Reed--Muller Minimum Distance; \code{rm\_min\_distance}]
+For all $n, r \in \N$ and every $g : \F_2^n \to \Z$ such that $2 \mid (\Delta_{d_1,\dots,d_r} g)(a)$ for all $d_1, \dots, d_r, a \in \F_2^n$, if $g$ is not everywhere even, then
+\[
+  \#\{a \in \F_2^n : g(a) \equiv 1 \pmod 2\} \;\ge\; 2^{n - (r - 1)}.
+\]
+\end{lemma}
+
+\section{Master Theorems I and II: $2$-Adic Cascade and Hyperplane $L$-Descent}
+
+\subsection{Master Theorem I-A: Unconstrained $2$-Adic Rigidity and Zero-Free Spectra}
+Suppose $B = 2^k(2q + 1)$ with $2 \le k \le n - 1$ and $q \ge 0$, and let $F : \F_2^n \to \F_2$ be \emph{any} (not necessarily balanced) Boolean function with $|W_F(a)| \le B$ for all $a \in \F_2^n$.
+\begin{enumerate}[nosep]
+  \item If $(B - 2)^2 < 2^n$, then $\wt(F)$ must be even: an odd weight forces $W_F(a) \equiv 2 \pmod 4$ everywhere, whence $|W_F(a)| \le B - 2$ and $\sum W_F(a)^2 \le 2^n(B - 2)^2 < 2^{2n}$, contradicting Parseval. Thus $4 \mid W_F(a)$ for all $a$.
+  \item Ascending inductively through valuations $j = 2, 3, \dots, k - 1$ (\code{unconstrained\_2adic\_step}): if $2^j \mid W_F$ everywhere and $g_j(a) = (W_F(a)/2^j) \bmod 2$ is not identically zero, then $g_j \in \mathrm{RM}(j-1, n)$ has odd support at least $2^{n - (j-1)}$, and on every odd point $|W_F(a)| \le B - 2^j$. Comparing against the top-step energy budget forces $g_j \equiv 0$, so $2^{j+1} \mid W_F$ everywhere.
+  \item At the top valuation $j = k$, applying the same argument to the complement indicator $\bar{g}_k(a) = 1 - (W_F(a)/2^k) \bmod 2$ shows that if \emph{any} point satisfies $2^{k+1} \mid W_F(a)$, then at least $2^{n - (k-1)}$ points satisfy $|W_F(a)| \le B - 2^k$.
+\end{enumerate}
+
+\begin{theorem}[Unconstrained $2$-Adic Rigidity; \code{unconstrained\_exact\_residue}]
+\label{thm:unconstrained}
+Let $n \ge 3$, $2 \le k \le n - 1$, and $B = 2^k(2q + 1)$ with $q \ge 0$. Assume $(B - 2)^2 < 2^n$ and
+\begin{equation}\label{eq:tierA-unc}
+  \bigl(2^n - 2^{n-(k-1)}\bigr) B^2 \;+\; 2^{n-(k-1)} (B - 2^k)^2 \;<\; 2^{2n}.
+\end{equation}
+Then every Boolean function $F : \F_2^n \to \F_2$ satisfying $|W_F(a)| \le B$ for all $a \in \F_2^n$ must satisfy
+\[
+  W_F(a) \;\equiv\; 2^k \pmod{2^{k+1}} \qquad \text{for all } a \in \F_2^n.
+\]
+In particular, $W_F(a) \neq 0$ for every $a \in \F_2^n$, so no balanced function satisfies $|W_F| \le B$.
+\end{theorem}
+
+\subsection{Master Theorem I-B: Balanced Tier-A $2$-Adic Cascade}
+When $F$ is \emph{balanced}, we already know $W_F(0) = 0$, which automatically gives both $4 \mid W_F$ (no $(B-2)^2 < 2^n$ hypothesis needed) and one guaranteed zero point inside the $2^{k+1}$-divisible set, removing one $(B - 2^k)^2$ term from~\eqref{eq:tierA-unc}:
+
+\begin{theorem}[Balanced Tier-A Exclusion; \code{balanced\_tierA\_no\_nl}]
+\label{thm:tierA}
+Let $n \ge 3$, $2 \le k \le n - 1$, $B = 2^k(2q + 1)$ with $q \ge 0$, and $d \in \Z$ with $2^n - 2d \le B$. If
+\begin{equation}\label{eq:tierA-bal}
+  \bigl(2^n - 2^{n-(k-1)}\bigr) B^2 \;+\; \bigl(2^{n-(k-1)} - 1\bigr) (B - 2^k)^2 \;<\; 2^{2n},
+\end{equation}
+then no balanced Boolean function $F : \F_2^n \to \F_2$ has $\nl(F) \ge d$.
+\end{theorem}
+
+\subsection{Master Theorem II: Balanced Tier-B Hyperplane $L$-Descent}
+When $B = B' + 4$ with $B' = 2^r(2q + 1)$ and $r \ge 3$ (so $B \equiv 4 \pmod 8$), the Tier-A valuation is only $k = 2$, which can fail~\eqref{eq:tierA-bal} when $B$ is slightly above $2^{n/2}$. However, for any balanced $F : \F_2^{m+1} \to \F_2$, letting $v = \bigoplus_{F(x)=1} x \in \F_2^{m+1}$ be its support XOR, we have the exact congruence
+\[
+  W_F(a) \;\equiv\; 4(a \cdot v) \pmod 8 \qquad \text{for all } a \in \F_2^{m+1}.
+\]
+If $v = 0$, then $8 \mid W_F(a)$ everywhere, so $|W_F(a)| \le B'$ everywhere on $\F_2^{m+1}$. If $v \neq 0$, an involutive linear coordinate swap and shear on $\F_2^{m+1}$ maps $v$ to $e_0$, splitting the spectrum into two $m$-dimensional halves:
+\begin{itemize}[nosep]
+  \item On the affine coset $H = \{a : a \cdot v = 1\}$ ($2^m$ points), $|W_F(a)| \le B' + 4$.
+  \item On the linear hyperplane $L = v^\perp$ ($2^m$ points), $8 \mid W_F(a)$ everywhere, so $|W_F(a)| \le B'$ and $W_F(0) = 0$.
+\end{itemize}
+Applying the $2$-adic Reed--Muller cascade to the $m$-variable function $W_F|_L$ (which inherits $2^{j+1} \mid \Delta_{d_1,\dots,d_j} (W_F|_L)$ and $W_F(0) = 0$) from valuation $j = 3$ up to $r$ gives:
+
+\begin{theorem}[Balanced Tier-B Hyperplane $L$-Descent; \code{balanced\_tierB\_no\_nl}]
+\label{thm:tierB}
+Let $m \ge 3$, $3 \le r \le m$, $B' = 2^r(2q + 1)$ with $q \ge 0$, and $d \in \Z$ with $2^{m+1} - 2d \le B' + 4$. If
+\begin{equation}\label{eq:tierB}
+  2^m (B' + 4)^2 \;+\; \bigl(2^m - 2^{m-(r-1)}\bigr) (B')^2 \;+\; \bigl(2^{m-(r-1)} - 1\bigr)(B' - 2^r)^2 \;<\; 2^{2(m+1)},
+\end{equation}
+then no balanced Boolean function $F : \F_2^{m+1} \to \F_2$ has $\nl(F) \ge d$.
+\end{theorem}
+
+\section{Unconditional Infinite-Family Theorems via Pure-$\N$ Irrationality of $\sqrt{2}$}
+Define the pure-$\N$ binary-digit sequence \code{sqrtStep} $q : \N \to \N$ by $q(2) = 1$ and, for $m \ge 2$,
+\[
+  q(m + 1) \;=\;
+  \begin{cases}
+    2q(m) + 1 & \text{if } (2q(m) + 1)^2 \le 2^{2m - 1}, \\
+    2q(m)     & \text{otherwise.}
+  \end{cases}
+\]
+Inductively, $q(m)^2 < 2^{2m-3} < (q(m) + 1)^2$ for every $m \ge 2$ (\code{parsevalBalPeak\_exact}), because no odd power of $2$ is a perfect square (\code{odd\_two\_pow\_ne\_sq}), so $B_{\mathrm{bal}}(2m+1) = 4(q(m)+1)$ is indeed the exact smallest multiple of $4$ exceeding $2^{m + 1/2}$.
+
+Because $\sqrt{2}$ is irrational, the binary bits $b_m = q(m) \bmod 2$ are neither eventually all~$0$ nor eventually all~$1$ (proved completely in pure $\N$ with zero real analysis). Consequently, for every $M \in \N$, there exists $m \ge 3$ with $2m + 1 \ge M$ at which a $0 \to 1$ bit transition occurs:
+\[
+  q(m) \text{ is even} \qquad\text{and}\qquad q(m + 1) = 2q(m) + 1.
+\]
+At any $0 \to 1$ transition index $m$:
+\begin{enumerate}[nosep]
+  \item Since $q(m)$ is even, $B_{\mathrm{bal}}(2m+1) = 4(q(m) + 1) \equiv 4 \pmod 8$, so $k = v_2(B_{\mathrm{bal}}) = 2$.
+  \item Because $q(m+1) = 2q(m) + 1$, we have $(2q(m) + 1)^2 < 2^{2m - 1}$, i.e.,
+  \[
+    \bigl(B_{\mathrm{bal}}(2m+1) - 2\bigr)^2 \;=\; 4\bigl(2q(m) + 1\bigr)^2 \;<\; 2^{2m+1}.
+  \]
+  \item Substituting $k = 2$ and $B = B_{\mathrm{bal}}(2m+1)$ into the left-hand side of~\eqref{eq:tierA-unc} gives the algebraic identity
+  \[
+    2^{n-1} B^2 + 2^{n-1}(B - 4)^2 \;=\; 2^n\bigl((B - 2)^2 + 4\bigr).
+  \]
+  Moreover, $(B - 2)^2 = 4(2q(m)+1)^2 \equiv 4 \pmod{32}$, whereas $2^{2m+1} \equiv 0 \pmod{32}$ for $m \ge 3$; hence $(B - 2)^2 \le 2^{2m+1} - 28$, so $(B - 2)^2 + 4 < 2^{2m+1}$, immediately verifying~\eqref{eq:tierA-unc} and~\eqref{eq:tierA-bal}.
+\end{enumerate}
+
+Applying Theorems~\ref{thm:unconstrained} and~\ref{thm:tierA} at every $0 \to 1$ transition index $m$ yields both infinite-family theorems unconditionally:
+
+\begin{theorem}[Infinitely Many Odd Dimensions Beat Balanced Parseval; \code{infinitely\_many\_odd\_beat\_balanced\_parseval}]
+For every $M \in \N$, there exists $m \ge 3$ with $n = 2m + 1 \ge M$ such that no balanced Boolean function $F : \F_2^n \to \F_2$ satisfies $\nl(F) \ge \mathrm{parsevalBalNL}(m)$ (hence $\nlbal(n) \le \mathrm{parsevalBalNL}(m) - 2$).
+\end{theorem}
+
+\begin{theorem}[Infinitely Many Odd Dimensions Force Zero-Free Spectra; \code{infinitely\_many\_odd\_unconstrained\_zero\_free}]
+For every $M \in \N$, there exists $m \ge 3$ with $n = 2m + 1 \ge M$ such that \emph{every} (even unbalanced) Boolean function $F : \F_2^n \to \F_2$ satisfying $\nl(F) \ge \mathrm{parsevalBalNL}(m)$ must satisfy
+\[
+  W_F(a) \;\equiv\; 4 \pmod 8 \quad\text{and}\quad W_F(a) \neq 0 \qquad \text{for all } a \in \F_2^n.
+\]
+\end{theorem}
+
+\section{Kernel-Verified Corollaries and Lean~4.15.0 Audit}
+All results in this paper are formalized and machine-checked in the single standalone file \code{GeneralOddParseval.lean} ($2{,}423$ lines, zero Mathlib, zero external imports, zero \code{sorry}, zero \code{native\_decide}, zero \code{set\_option}). Table~\ref{tab:corollaries} lists the eleven concrete odd-dimension balanced Parseval exclusions verified directly in the Lean~4.15.0 kernel.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrccl@{}}
+\toprule
+$n$ & Excluded $\mathrm{parsevalBalNL}$ & Proved $\nlbal(n) \le$ & Peak $B$ & Method & Lean Theorem \\
+\midrule
+7  & 58 & 56 & 12 & Tier A ($k=2$) & \texttt{no\_balanced\_7var\_nl58} \\
+9  & 244 & 242 & 24 & Tier A ($k=3$) & \texttt{no\_balanced\_9var\_nl244} \\
+13 & 4{,}050 & 4{,}048 & 92 & Tier A ($k=2$) & \texttt{no\_balanced\_13var\_nl4050} \\
+17 & 65{,}354 & 65{,}352 & 364 & Tier A ($k=2$) & \texttt{no\_balanced\_17var\_nl65354} \\
+27 & 67{,}103{,}070 & 67{,}103{,}068 & 11{,}588 & Tier B ($r=6$) & \texttt{no\_balanced\_27var\_nl67103070} \\
+29 & 268{,}423{,}870 & 268{,}423{,}868 & 23{,}172 & Tier A ($k=2$) & \texttt{no\_balanced\_29var\_nl268423870} \\
+33 & 4{,}294{,}920{,}954 & 4{,}294{,}920{,}952 & 92{,}684 & Tier B ($r=3$) & \texttt{no\_balanced\_33var\_nl4294920954} \\
+35 & 17{,}179{,}776{,}502 & 17{,}179{,}776{,}500 & 185{,}364 & Tier A ($k=2$) & \texttt{no\_balanced\_35var\_nl17179776502} \\
+37 & 68{,}719{,}291{,}372 & 68{,}719{,}291{,}370 & 370{,}728 & Tier A ($k=3$) & \texttt{no\_balanced\_37var\_nl68719291372} \\
+39 & 274{,}877{,}536{,}216 & 274{,}877{,}536{,}214 & 741{,}456 & Tier A ($k=4$) & \texttt{no\_balanced\_39var\_nl274877536216} \\
+41 & 1{,}099{,}510{,}886{,}320 & 1{,}099{,}510{,}886{,}318 & 1{,}482{,}912 & Tier A ($k=5$) & \texttt{no\_balanced\_41var\_nl1099510886320} \\
+\bottomrule
+\end{tabular}
+\caption{Eleven concrete odd-dimension balanced Parseval exclusions verified in \texttt{GeneralOddParseval.lean}.}
+\label{tab:corollaries}
+\end{table}
+
+To reproduce the entire verification independently with Lean~4.15.0 installed, run \code{./verify.sh} (or simply \code{lean GeneralOddParseval.lean}). All $17$ audited theorems depend strictly on standard Lean~4 core axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), with zero custom axioms and zero unchecked reductions. The package also includes \code{ChallengeDefs.lean}, \code{Challenge.lean} and \code{Solution.lean}: the first two state all $17$ theorems over elementary definitions, and a comparator check confirms that \code{Solution.lean} proves exactly those statements.
+
+\begin{thebibliography}{9}
+\bibitem{Carlet2021} C.~Carlet, \emph{Boolean Functions for Cryptography and Coding Theory}, Cambridge University Press, 2021.
+\bibitem{MacWilliamsSloane1977} F.~J.~MacWilliams and N.~J.~A.~Sloane, \emph{The Theory of Error-Correcting Codes}, North-Holland, 1977.
+\bibitem{Mykkeltveit1980} J.~Mykkeltveit, \emph{The covering radius of the $(128,8)$ Reed--Muller code is $56$}, IEEE Trans.\ Inform.\ Theory 26 (1980), 359--362.
+\bibitem{Shittu2026nl242} D.~A.~Shittu, \emph{No Balanced $9$-Variable Boolean Function Has Nonlinearity $242$: Spectral-Phase Obstructions, Formalized Exclusions, and Exact Certificates}, Zenodo DOI: \texttt{10.5281/zenodo.24447815}, 2026.
+\end{thebibliography}
+
+\end{document}
