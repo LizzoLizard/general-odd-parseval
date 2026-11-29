@@ -22,6 +22,16 @@
          has `W_F(a) ≡ 4 (mod 8)` everywhere (completely zero-free Walsh spectrum).
     7. Eleven concrete kernel-verified odd-dimension corollaries:
        n = 7, 9, 13, 17, 27, 29, 33, 35, 37, 39, 41.
+    8. Version 3: exact coverage of the two cascades at the balanced Parseval ceiling.
+       With b_j = sqrtStep j % 2 (the j-th binary digit of √2):
+       - `tierA_exact_criterion`: Tier A applies at the peak iff (P-2)^2 < 2^n iff b_(m+1) = 1;
+       - `tierB_exact_criterion`: Tier B applies iff (P-3)^2 < 2^n iff b_(m+1) = 1 or b_(m+2) = 1;
+       - `cascade_gain_at_most_two`: no peak B ≥ P + 4 passes either energy inequality;
+       - `exact_coverage`: some cascade instance applies iff
+         b_(m+1) = 1 or (b_m, b_(m+1), b_(m+2)) = (0, 0, 1);
+       - `digit_criterion_beats_balanced_parseval`, `covered_dimension_zero_free`
+         (linear-twist argument) and `tierA_dimension_residue`
+         (W_F ≡ 2^k mod 2^(k+1) everywhere when b_(m+1) = 1).
 -/
 
 namespace GeneralOddParseval
@@ -2402,6 +2412,693 @@ theorem no_balanced_41var_nl1099510886320 :
   balanced_tierA_no_nl (n := 41) (k := 5) (by decide) (by decide) 1482912 23170 (by decide)
     (by decide) (by decide) 1099510886320 (by decide)
 
+/-! ## Section 7 (v3): Exact Coverage of the Two Cascades -/
+
+/-- Tier-A energy, polynomial form (`N = T s'`, `s = 2 s'`). -/
+private theorem energyA_bal_poly (T s B : Int) :
+    (T * s - T) * (B * B) + (T - 1) * ((B - 2 * s) * (B - 2 * s)) =
+    T * s * (B * B - 4 * B + 4 * s) - (B - 2 * s) * (B - 2 * s) := by
+  simp only [Int.mul_sub, Int.sub_mul, Int.mul_add, Int.add_mul, Int.one_mul,
+    Int.mul_one, Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+  simp only [← Int.mul_assoc]
+  omega
+
+private theorem energyA_unc_poly (T s B : Int) :
+    (T * s - T) * (B * B) + T * ((B - 2 * s) * (B - 2 * s)) =
+    T * s * (B * B - 4 * B + 4 * s) := by
+  simp only [Int.mul_sub, Int.sub_mul, Int.mul_add, Int.add_mul, Int.one_mul,
+    Int.mul_one, Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+  simp only [← Int.mul_assoc]
+  omega
+
+/-- Tier-B energy, polynomial form (`2^M = T s'`, `s = 2 s'`, `N = 2 T s'`). -/
+private theorem energyB_poly (T s B : Int) :
+    T * s * ((B + 4) * (B + 4)) + (T * s - T) * (B * B) + (T - 1) * ((B - 2 * s) * (B - 2 * s)) =
+    2 * (T * s) * ((B + 1) * (B + 1) + 7 + 2 * s) - (B - 2 * s) * (B - 2 * s) := by
+  simp only [Int.mul_sub, Int.sub_mul, Int.mul_add, Int.add_mul, Int.one_mul,
+    Int.mul_one, Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+  simp only [← Int.mul_assoc]
+  omega
+
+/-- `p^2 < 2^(2m-3)` iff `p ≤ sqrtStep m`. -/
+private theorem sq_lt_iff_le_sqrtStep {m : Nat} (hm : 2 ≤ m) (p : Nat) :
+    p * p < 2 ^ (2 * m - 3) ↔ p ≤ sqrtStep m := by
+  obtain ⟨hlo, hhi⟩ := sqrtStep_bounds hm
+  constructor
+  · intro h
+    apply Nat.le_of_not_lt
+    intro hlt
+    have : (sqrtStep m + 1) * (sqrtStep m + 1) ≤ p * p := Nat.mul_le_mul hlt hlt
+    omega
+  · intro h
+    have : p * p ≤ sqrtStep m * sqrtStep m := Nat.mul_le_mul h h
+    omega
+
+private theorem sqrtStep_succ_eq {m : Nat} (hm : 2 ≤ m) :
+    sqrtStep (m + 1) = 2 * sqrtStep m + sqrtStep (m + 1) % 2 := by
+  rcases sqrtStep_succ hm with h | h <;> omega
+
+private theorem cast_sq_lt (p e : Nat) :
+    p * p < 2 ^ e ↔ (p : Int) * (p : Int) < (2 : Int) ^ e := by
+  constructor <;> intro h <;> exact_mod_cast h
+
+/-- Tier-A digit link: `(P - 2)^2 < 2^(2m+1)` iff the bit `b_(m+1)` is `1`. -/
+private theorem digitA {m : Nat} (hm : 3 ≤ m) :
+    (parsevalBalPeak m - 2) * (parsevalBalPeak m - 2) < (2 : Int) ^ (2 * m + 1) ↔
+    sqrtStep (m + 1) % 2 = 1 := by
+  have hS := sqrtStep_succ_eq (m := m) (by omega)
+  have hiff := sq_lt_iff_le_sqrtStep (m := m + 1) (by omega) (2 * sqrtStep m + 1)
+  have hidx : 2 * (m + 1) - 3 = 2 * m - 1 := by omega
+  rw [hidx, cast_sq_lt] at hiff
+  have hP : parsevalBalPeak m - 2 = 2 * (2 * (sqrtStep m : Int) + 1) := by
+    unfold parsevalBalPeak; omega
+  have h4 : (2 : Int) ^ (2 * m + 1) = 4 * (2 : Int) ^ (2 * m - 1) := by
+    have : 2 * m + 1 = 2 + (2 * m - 1) := by omega
+    rw [this, int_pow_add]; rfl
+  have hsq : (2 * (2 * (sqrtStep m : Int) + 1)) * (2 * (2 * (sqrtStep m : Int) + 1)) =
+      4 * ((2 * (sqrtStep m : Int) + 1) * (2 * (sqrtStep m : Int) + 1)) := by
+    rw [Int.mul_assoc, Int.mul_left_comm (2 * (sqrtStep m : Int) + 1) 2, ← Int.mul_assoc]; rfl
+  rw [hP, hsq, h4]
+  have hcast : ((2 * sqrtStep m + 1 : Nat) : Int) = 2 * (sqrtStep m : Int) + 1 := by push_cast; rfl
+  rw [hcast] at hiff
+  constructor
+  · intro h; have := hiff.mp (by omega); omega
+  · intro h; have := hiff.mpr (by omega); omega
+
+/-- Tier-B digit link: `(P - 3)^2 < 2^(2m+1)` iff `b_(m+1) = 1` or `b_(m+2) = 1`. -/
+private theorem digitB {m : Nat} (hm : 3 ≤ m) :
+    (parsevalBalPeak m - 3) * (parsevalBalPeak m - 3) < (2 : Int) ^ (2 * m + 1) ↔
+    (sqrtStep (m + 1) % 2 = 1 ∨ sqrtStep (m + 2) % 2 = 1) := by
+  have hS1 := sqrtStep_succ_eq (m := m) (by omega)
+  have hS2 : sqrtStep (m + 2) = 2 * sqrtStep (m + 1) + sqrtStep (m + 2) % 2 :=
+    sqrtStep_succ_eq (m := m + 1) (by omega)
+  have hiff := sq_lt_iff_le_sqrtStep (m := m + 2) (by omega) (4 * sqrtStep m + 1)
+  have hidx : 2 * (m + 2) - 3 = 2 * m + 1 := by omega
+  rw [hidx, cast_sq_lt] at hiff
+  have hP : parsevalBalPeak m - 3 = 4 * (sqrtStep m : Int) + 1 := by
+    unfold parsevalBalPeak; omega
+  have hcast : ((4 * sqrtStep m + 1 : Nat) : Int) = 4 * (sqrtStep m : Int) + 1 := by push_cast; rfl
+  rw [hcast] at hiff
+  rw [hP]
+  constructor
+  · intro h; have := hiff.mp h; omega
+  · intro h; exact hiff.mpr (by omega)
+
+/-- Facts about the balanced peak `P = 4 (sqrtStep m + 1)` and `N = 2^(2m+1)`. -/
+private theorem peak_facts {m : Nat} (hm : 3 ≤ m) :
+    (parsevalBalPeak m - 4) * (parsevalBalPeak m - 4) < (2 : Int) ^ (2 * m + 1) ∧
+    (2 : Int) ^ (2 * m + 1) < parsevalBalPeak m * parsevalBalPeak m ∧
+    parsevalBalPeak m ≤ (2 : Int) ^ (m + 1) ∧ 2 ≤ sqrtStep m := by
+  obtain ⟨hlo, hhi⟩ := sqrtStep_bounds (m := m) (by omega)
+  rw [cast_sq_lt] at hlo
+  have hhiI : (2 : Int) ^ (2 * m - 3) < ((sqrtStep m : Int) + 1) * ((sqrtStep m : Int) + 1) := by
+    exact_mod_cast hhi
+  have h16 : (2 : Int) ^ (2 * m + 1) = 16 * (2 : Int) ^ (2 * m - 3) := by
+    have : 2 * m + 1 = 4 + (2 * m - 3) := by omega
+    rw [this, int_pow_add]; rfl
+  have e1 : (parsevalBalPeak m - 4) * (parsevalBalPeak m - 4) =
+      16 * ((sqrtStep m : Int) * (sqrtStep m : Int)) := by
+    have : parsevalBalPeak m - 4 = 4 * (sqrtStep m : Int) := by unfold parsevalBalPeak; omega
+    rw [this, Int.mul_assoc, Int.mul_left_comm (sqrtStep m : Int) 4, ← Int.mul_assoc]; rfl
+  have e2 : parsevalBalPeak m * parsevalBalPeak m =
+      16 * (((sqrtStep m : Int) + 1) * ((sqrtStep m : Int) + 1)) := by
+    unfold parsevalBalPeak
+    rw [Int.mul_assoc, Int.mul_left_comm ((sqrtStep m : Int) + 1) 4, ← Int.mul_assoc]; rfl
+  -- S + 1 ≤ 2^(m-1)
+  have hS : sqrtStep m + 1 ≤ 2 ^ (m - 1) := by
+    apply Nat.le_of_not_lt
+    intro hlt
+    have hge : 2 ^ (m - 1) ≤ sqrtStep m := by omega
+    have hsq : 2 ^ (m - 1) * 2 ^ (m - 1) ≤ sqrtStep m * sqrtStep m := Nat.mul_le_mul hge hge
+    have hpw : 2 ^ (m - 1) * 2 ^ (m - 1) = 2 * 2 ^ (2 * m - 3) := by
+      rw [← Nat.pow_add]
+      have : m - 1 + (m - 1) = (2 * m - 3) + 1 := by omega
+      rw [this, Nat.pow_succ, Nat.mul_comm]
+    have hlo' : sqrtStep m * sqrtStep m < 2 ^ (2 * m - 3) := by exact_mod_cast hlo
+    omega
+  have hSI : (sqrtStep m : Int) + 1 ≤ (2 : Int) ^ (m - 1) := by exact_mod_cast hS
+  have h4 : (2 : Int) ^ (m + 1) = 4 * (2 : Int) ^ (m - 1) := by
+    have : m + 1 = 2 + (m - 1) := by omega
+    rw [this, int_pow_add]; rfl
+  have h8 : 8 ≤ 2 ^ (2 * m - 3) := by
+    have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 3 ≤ 2 * m - 3 by omega)
+    simpa using this
+  have hS2 : 2 ≤ sqrtStep m := by
+    apply Nat.le_of_not_lt
+    intro hlt
+    have : (sqrtStep m + 1) * (sqrtStep m + 1) ≤ 2 * 2 := Nat.mul_le_mul (by omega) (by omega)
+    omega
+  refine ⟨by rw [e1, h16]; omega, by rw [e2, h16]; omega, ?_, hS2⟩
+  unfold parsevalBalPeak; rw [h4]; omega
+
+private theorem sq_mono {a b : Int} (ha : 0 ≤ a) (hab : a ≤ b) : a * a ≤ b * b :=
+  Int.mul_le_mul hab hab ha (Int.le_trans ha hab)
+
+/-- Tier-A gap: `2^n - (B - 2)^2 ≡ -4 (mod 4 s)`, so a positive gap is at least `4 s - 4`. -/
+private theorem tierA_gap {n k : Nat} (hk2 : 2 ≤ k) (hkn : k + 2 ≤ n) (B q : Int)
+    (hB : B = (2 : Int) ^ k * (2 * q + 1))
+    (hpos : (B - 2) * (B - 2) < (2 : Int) ^ n) :
+    (B - 2) * (B - 2) + 4 * (2 : Int) ^ k - 4 ≤ (2 : Int) ^ n := by
+  have hs : (2 : Int) ^ k = 4 * (2 : Int) ^ (k - 2) := by
+    have : k = 2 + (k - 2) := by omega
+    conv => lhs; rw [this]
+    rw [int_pow_add]; rfl
+  have hN : (2 : Int) ^ n = 16 * ((2 : Int) ^ (k - 2) * (2 : Int) ^ (n - k - 2)) := by
+    have : n = 4 + ((k - 2) + (n - k - 2)) := by omega
+    conv => lhs; rw [this]
+    rw [int_pow_add, int_pow_add]; rfl
+  have htpos : 0 < (2 : Int) ^ (k - 2) := two_pow_pos _
+  generalize (2 : Int) ^ (k - 2) = t at hs hN htpos
+  generalize (2 : Int) ^ (n - k - 2) = M at hN
+  rw [hs] at hB ⊢; rw [hN] at hpos ⊢; subst hB
+  have hexp : (4 * t * (2 * q + 1) - 2) * (4 * t * (2 * q + 1) - 2) =
+      16 * (t * (t * (2 * q + 1) * (2 * q + 1) - (2 * q + 1))) + 4 := by
+    simp only [Int.mul_sub, Int.sub_mul, Int.mul_add, Int.add_mul, Int.one_mul, Int.mul_one,
+      Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+    simp only [← Int.mul_assoc]
+    omega
+  rw [hexp] at hpos ⊢
+  generalize t * (2 * q + 1) * (2 * q + 1) - (2 * q + 1) = w at hpos ⊢
+  have e : t * M - t * w = t * (M - w) := (Int.mul_sub t M w).symm
+  have h1 : 1 ≤ M - w := by
+    apply Int.not_lt.mp
+    intro hlt
+    have := Int.mul_le_mul_of_nonneg_left (show M - w ≤ 0 by omega) (Int.le_of_lt htpos)
+    rw [Int.mul_zero] at this
+    omega
+  have := Int.mul_le_mul_of_nonneg_left h1 (Int.le_of_lt htpos)
+  rw [Int.mul_one] at this
+  omega
+
+/-- Tier-B gap: `2^n - (B' + 1)^2 ≡ -1 (mod 2 s)`, so a positive gap is at least `2 s - 1`. -/
+private theorem tierB_gap {n r : Nat} (hr1 : 1 ≤ r) (hrn : r + 1 ≤ n) (B q : Int)
+    (hB : B = (2 : Int) ^ r * (2 * q + 1))
+    (hpos : (B + 1) * (B + 1) < (2 : Int) ^ n) :
+    (B + 1) * (B + 1) + 2 * (2 : Int) ^ r - 1 ≤ (2 : Int) ^ n := by
+  have hs : (2 : Int) ^ r = 2 * (2 : Int) ^ (r - 1) := by
+    have : r = 1 + (r - 1) := by omega
+    conv => lhs; rw [this]
+    rw [int_pow_add]; rfl
+  have hN : (2 : Int) ^ n = 4 * ((2 : Int) ^ (r - 1) * (2 : Int) ^ (n - r - 1)) := by
+    have : n = 2 + ((r - 1) + (n - r - 1)) := by omega
+    conv => lhs; rw [this]
+    rw [int_pow_add, int_pow_add]; rfl
+  have htpos : 0 < (2 : Int) ^ (r - 1) := two_pow_pos _
+  generalize (2 : Int) ^ (r - 1) = t at hs hN htpos
+  generalize (2 : Int) ^ (n - r - 1) = M at hN
+  rw [hs] at hB ⊢; rw [hN] at hpos ⊢; subst hB
+  have hexp : (2 * t * (2 * q + 1) + 1) * (2 * t * (2 * q + 1) + 1) =
+      4 * (t * (t * (2 * q + 1) * (2 * q + 1) + (2 * q + 1))) + 1 := by
+    simp only [Int.mul_sub, Int.sub_mul, Int.mul_add, Int.add_mul, Int.one_mul, Int.mul_one,
+      Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+    simp only [← Int.mul_assoc]
+    omega
+  rw [hexp] at hpos ⊢
+  generalize t * (2 * q + 1) * (2 * q + 1) + (2 * q + 1) = w at hpos ⊢
+  have e : t * M - t * w = t * (M - w) := (Int.mul_sub t M w).symm
+  have h1 : 1 ≤ M - w := by
+    apply Int.not_lt.mp
+    intro hlt
+    have := Int.mul_le_mul_of_nonneg_left (show M - w ≤ 0 by omega) (Int.le_of_lt htpos)
+    rw [Int.mul_zero] at this
+    omega
+  have := Int.mul_le_mul_of_nonneg_left h1 (Int.le_of_lt htpos)
+  rw [Int.mul_one] at this
+  omega
+
+private theorem two_pow_odd_mod3 : ∀ m : Nat, (2 : Int) ^ (2 * m + 1) % 3 = 2
+  | 0 => by decide
+  | m + 1 => by
+    have h := two_pow_odd_mod3 m
+    have : 2 * (m + 1) + 1 = 2 + (2 * m + 1) := by omega
+    rw [this, int_pow_add]
+    change (4 * (2 : Int) ^ (2 * m + 1)) % 3 = 2
+    omega
+
+private theorem sq_mod3 (x : Int) : (x * x) % 3 = 0 ∨ (x * x) % 3 = 1 := by
+  have hmod : (x * x) % 3 = (x % 3) * (x % 3) % 3 := Int.mul_emod x x 3
+  have hcases : x % 3 = 0 ∨ x % 3 = 1 ∨ x % 3 = 2 := by omega
+  rw [hmod]
+  rcases hcases with h | h | h <;> rw [h] <;> decide
+
+private theorem peakA_ne {m : Nat} (hm : 3 ≤ m) :
+    (parsevalBalPeak m - 2) * (parsevalBalPeak m - 2) ≠ (2 : Int) ^ (2 * m + 1) := by
+  intro h
+  have hP : parsevalBalPeak m - 2 = 2 * (2 * (sqrtStep m : Int) + 1) := by
+    unfold parsevalBalPeak; omega
+  have h4 : (2 : Int) ^ (2 * m + 1) = 4 * (2 : Int) ^ (2 * (m - 1) + 1) := by
+    have : 2 * m + 1 = 2 + (2 * (m - 1) + 1) := by omega
+    rw [this, int_pow_add]; rfl
+  have hsq : (2 * (2 * (sqrtStep m : Int) + 1)) * (2 * (2 * (sqrtStep m : Int) + 1)) =
+      4 * ((2 * (sqrtStep m : Int) + 1) * (2 * (sqrtStep m : Int) + 1)) := by
+    rw [Int.mul_assoc, Int.mul_left_comm (2 * (sqrtStep m : Int) + 1) 2, ← Int.mul_assoc]; rfl
+  rw [hP, hsq, h4] at h
+  have h' : (2 * (sqrtStep m : Int) + 1) * (2 * (sqrtStep m : Int) + 1) = (2 : Int) ^ (2 * (m - 1) + 1) := by
+    omega
+  have hN : (2 * sqrtStep m + 1) * (2 * sqrtStep m + 1) = 2 ^ (2 * (m - 1) + 1) := by exact_mod_cast h'
+  exact odd_two_pow_ne_sq (m - 1) _ hN
+
+private theorem peakB_ne {m : Nat} :
+    (parsevalBalPeak m - 3) * (parsevalBalPeak m - 3) ≠ (2 : Int) ^ (2 * m + 1) := by
+  intro h
+  have hP : parsevalBalPeak m - 3 = ((4 * sqrtStep m + 1 : Nat) : Int) := by
+    unfold parsevalBalPeak; push_cast; omega
+  rw [hP] at h
+  have hN : (4 * sqrtStep m + 1) * (4 * sqrtStep m + 1) = 2 ^ (2 * m + 1) := by exact_mod_cast h
+  exact odd_two_pow_ne_sq m _ hN
+
+private theorem s_le_of_decomp {k : Nat} {B q : Int} (hq : 0 ≤ q)
+    (hB : B = (2 : Int) ^ k * (2 * q + 1)) : (2 : Int) ^ k ≤ B := by
+  have h := Int.mul_nonneg (Int.le_of_lt (two_pow_pos k)) (show 0 ≤ 2 * q by omega)
+  rw [hB, Int.mul_add, Int.mul_one]; omega
+
+private theorem pow_le_imp_le {a b : Nat} (h : (2 : Int) ^ a ≤ (2 : Int) ^ b) : a ≤ b := by
+  apply Nat.le_of_not_lt; intro hlt
+  have := two_pow_lt_of_lt hlt; omega
+
+private theorem four_le_two_pow {k : Nat} (hk : 2 ≤ k) : (4 : Int) ≤ (2 : Int) ^ k := by
+  have : k = 2 + (k - 2) := by omega
+  rw [this, int_pow_add]
+  have := two_pow_pos (k - 2)
+  change (4 : Int) ≤ 4 * (2 : Int) ^ (k - 2); omega
+
+/-- **Tier-A exact criterion (v3).** At the balanced peak, the balanced Tier-A energy inequality
+    holds iff `(B - 2)^2 < 2^(2m+1)`, iff the bit `b_(m+1)` of `√2` is `1`. -/
+theorem tierA_exact_criterion {m k : Nat} (hm : 3 ≤ m) (hk2 : 2 ≤ k) (hkn : k + 1 ≤ 2 * m + 1)
+    (B q : Int) (hq : 0 ≤ q) (hBP : B = parsevalBalPeak m) (hB : B = (2 : Int) ^ k * (2 * q + 1)) :
+    ((((2 : Int) ^ (2 * m + 1) - (2 : Int) ^ (2 * m + 1 - (k - 1))) * (B * B) +
+       ((2 : Int) ^ (2 * m + 1 - (k - 1)) - 1) * ((B - (2 : Int) ^ k) * (B - (2 : Int) ^ k)) <
+       (2 : Int) ^ (2 * (2 * m + 1))) ↔
+      (B - 2) * (B - 2) < (2 : Int) ^ (2 * m + 1)) ∧
+    ((B - 2) * (B - 2) < (2 : Int) ^ (2 * m + 1) ↔ sqrtStep (m + 1) % 2 = 1) := by
+  refine ⟨?_, by rw [hBP]; exact digitA hm⟩
+  obtain ⟨hP4, _, hPle, _⟩ := peak_facts hm
+  rw [← hBP] at hP4 hPle
+  have hsB := s_le_of_decomp hq hB
+  have hs4 := four_le_two_pow hk2
+  have hkm : k ≤ m + 1 := pow_le_imp_le (Int.le_trans hsB hPle)
+  have hne : (B - 2) * (B - 2) ≠ (2 : Int) ^ (2 * m + 1) := by rw [hBP]; exact peakA_ne hm
+  -- energy in normal form
+  have hN : (2 : Int) ^ (2 * m + 1) = (2 : Int) ^ (2 * m + 1 - (k - 1)) * (2 : Int) ^ (k - 1) := by
+    rw [← int_pow_add]; congr 1; omega
+  have hs : (2 : Int) ^ k = 2 * (2 : Int) ^ (k - 1) := by
+    have : k = 1 + (k - 1) := by omega
+    conv => lhs; rw [this]
+    rw [int_pow_add]; rfl
+  have hNN : (2 : Int) ^ (2 * (2 * m + 1)) = (2 : Int) ^ (2 * m + 1) * (2 : Int) ^ (2 * m + 1) := by
+    rw [← int_pow_add]; congr 1; omega
+  have key : ((2 : Int) ^ (2 * m + 1) - (2 : Int) ^ (2 * m + 1 - (k - 1))) * (B * B) +
+      ((2 : Int) ^ (2 * m + 1 - (k - 1)) - 1) * ((B - (2 : Int) ^ k) * (B - (2 : Int) ^ k)) =
+      (2 : Int) ^ (2 * m + 1) * ((B - 2) * (B - 2) - 4 + 2 * (2 : Int) ^ k) -
+      (B - (2 : Int) ^ k) * (B - (2 : Int) ^ k) := by
+    have e := energyA_bal_poly ((2 : Int) ^ (2 * m + 1 - (k - 1))) ((2 : Int) ^ (k - 1)) B
+    rw [← hN, ← hs] at e
+    rw [e, sq_sub_expand B 2]
+    congr 2; rw [hs]; omega
+  rw [key, hNN]
+  have hgap_pre := tierA_gap (n := 2 * m + 1) hk2 (by omega) B q hB
+  generalize hNdef : (2 : Int) ^ (2 * m + 1) = N at *
+  generalize hX : (B - 2) * (B - 2) = X at *
+  have hNpos : 0 < N := by rw [← hNdef]; exact two_pow_pos _
+  have hsq_s : (B - (2 : Int) ^ k) * (B - (2 : Int) ^ k) < N := by
+    have := sq_mono (show 0 ≤ B - (2 : Int) ^ k by omega) (show B - (2 : Int) ^ k ≤ B - 4 by omega)
+    omega
+  have hsq_nn := int_sq_nonneg (B - (2 : Int) ^ k)
+  constructor
+  · intro hE
+    apply Int.not_le.mp; intro hge
+    have hge' : N + 1 ≤ X := by omega
+    have := Int.mul_le_mul_of_nonneg_left (show N + 5 ≤ X - 4 + 2 * (2 : Int) ^ k by omega)
+      (Int.le_of_lt hNpos)
+    rw [Int.mul_add] at this
+    omega
+  · intro hlt
+    have hgap := hgap_pre hlt
+    have := Int.mul_le_mul_of_nonneg_left (show X - 4 + 2 * (2 : Int) ^ k ≤ N - 8 by omega)
+      (Int.le_of_lt hNpos)
+    rw [Int.mul_sub] at this
+    omega
+
+/-- **Tier-B exact criterion (v3).** With `B' = P - 4` (the Tier-B shape needs `8 ∣ B'`, i.e.
+    `b_m = 0`), the Tier-B energy inequality on `2m + 1` variables holds iff
+    `(P - 3)^2 < 2^(2m+1)`, iff `b_(m+1) = 1` or `b_(m+2) = 1`. -/
+theorem tierB_exact_criterion {m r : Nat} (hm : 3 ≤ m) (hr3 : 3 ≤ r) (hrm : r ≤ 2 * m)
+    (B' q : Int) (hq : 0 ≤ q) (hBP : B' + 4 = parsevalBalPeak m)
+    (hB' : B' = (2 : Int) ^ r * (2 * q + 1)) :
+    (((2 : Int) ^ (2 * m) * ((B' + 4) * (B' + 4)) +
+       ((2 : Int) ^ (2 * m) - (2 : Int) ^ (2 * m - (r - 1))) * (B' * B') +
+       ((2 : Int) ^ (2 * m - (r - 1)) - 1) * ((B' - (2 : Int) ^ r) * (B' - (2 : Int) ^ r)) <
+       (2 : Int) ^ (2 * (2 * m + 1))) ↔
+      (B' + 1) * (B' + 1) < (2 : Int) ^ (2 * m + 1)) ∧
+    ((B' + 1) * (B' + 1) < (2 : Int) ^ (2 * m + 1) ↔
+      (sqrtStep (m + 1) % 2 = 1 ∨ sqrtStep (m + 2) % 2 = 1)) := by
+  have hB1 : B' + 1 = parsevalBalPeak m - 3 := by omega
+  refine ⟨?_, by rw [hB1]; exact digitB hm⟩
+  obtain ⟨hP4, _, _, _⟩ := peak_facts hm
+  have hP4' : B' * B' < (2 : Int) ^ (2 * m + 1) := by
+    have : B' = parsevalBalPeak m - 4 := by omega
+    rw [this]; exact hP4
+  have hsB := s_le_of_decomp hq hB'
+  have hs8 : (8 : Int) ≤ (2 : Int) ^ r := by
+    have : r = 3 + (r - 3) := by omega
+    rw [this, int_pow_add]
+    have := two_pow_pos (r - 3)
+    change (8 : Int) ≤ 8 * (2 : Int) ^ (r - 3); omega
+  have hne : (B' + 1) * (B' + 1) ≠ (2 : Int) ^ (2 * m + 1) := by rw [hB1]; exact peakB_ne
+  have hM : (2 : Int) ^ (2 * m) = (2 : Int) ^ (2 * m - (r - 1)) * (2 : Int) ^ (r - 1) := by
+    rw [← int_pow_add]; congr 1; omega
+  have hs : (2 : Int) ^ r = 2 * (2 : Int) ^ (r - 1) := by
+    have : r = 1 + (r - 1) := by omega
+    conv => lhs; rw [this]
+    rw [int_pow_add]; rfl
+  have hN2 : (2 : Int) ^ (2 * m + 1) = 2 * (2 : Int) ^ (2 * m) := by
+    rw [Int.pow_succ, Int.mul_comm]
+  have hNN : (2 : Int) ^ (2 * (2 * m + 1)) = (2 : Int) ^ (2 * m + 1) * (2 : Int) ^ (2 * m + 1) := by
+    rw [← int_pow_add]; congr 1; omega
+  have key : (2 : Int) ^ (2 * m) * ((B' + 4) * (B' + 4)) +
+      ((2 : Int) ^ (2 * m) - (2 : Int) ^ (2 * m - (r - 1))) * (B' * B') +
+      ((2 : Int) ^ (2 * m - (r - 1)) - 1) * ((B' - (2 : Int) ^ r) * (B' - (2 : Int) ^ r)) =
+      (2 : Int) ^ (2 * m + 1) * ((B' + 1) * (B' + 1) + 7 + (2 : Int) ^ r) -
+      (B' - (2 : Int) ^ r) * (B' - (2 : Int) ^ r) := by
+    have e := energyB_poly ((2 : Int) ^ (2 * m - (r - 1))) ((2 : Int) ^ (r - 1)) B'
+    rw [← hM, ← hs, ← hN2] at e
+    rw [e]
+  rw [key, hNN]
+  have hgap_pre := tierB_gap (n := 2 * m + 1) (by omega) (by omega) B' q hB'
+  have hmod := two_pow_odd_mod3 m
+  have hsqm := sq_mod3 (B' + 1)
+  generalize hNdef : (2 : Int) ^ (2 * m + 1) = N at *
+  generalize hY : (B' + 1) * (B' + 1) = Y at *
+  have hNpos : 0 < N := by rw [← hNdef]; exact two_pow_pos _
+  have hsq_s : (B' - (2 : Int) ^ r) * (B' - (2 : Int) ^ r) < N := by
+    have := sq_mono (show 0 ≤ B' - (2 : Int) ^ r by omega) (show B' - (2 : Int) ^ r ≤ B' by omega)
+    omega
+  have hsq_nn := int_sq_nonneg (B' - (2 : Int) ^ r)
+  constructor
+  · intro hE
+    apply Int.not_le.mp; intro hge
+    have := Int.mul_le_mul_of_nonneg_left (show N + 16 ≤ Y + 7 + (2 : Int) ^ r by omega)
+      (Int.le_of_lt hNpos)
+    rw [Int.mul_add] at this
+    omega
+  · intro hlt
+    have hgap := hgap_pre hlt
+    -- `Y + 15 ≠ N` (mod 3), so for `s = 8` the gap `2s - 1 = 15` is impossible
+    have h15 : Y + 15 ≠ N := by intro h; omega
+    have hbound : Y + 7 + (2 : Int) ^ r ≤ N - 1 := by
+      by_cases hr : r = 3
+      · subst hr; change Y + 7 + 8 ≤ N - 1; change Y + 2 * 8 - 1 ≤ N at hgap; omega
+      · have : (16 : Int) ≤ (2 : Int) ^ r := by
+          have : r = 4 + (r - 4) := by omega
+          rw [this, int_pow_add]
+          have := two_pow_pos (r - 4)
+          change (16 : Int) ≤ 16 * (2 : Int) ^ (r - 4); omega
+        omega
+    have := Int.mul_le_mul_of_nonneg_left hbound (Int.le_of_lt hNpos)
+    rw [Int.mul_sub, Int.mul_one] at this
+    omega
+
+private theorem energyA_key {n k : Nat} (hk1 : 1 ≤ k) (hkn : k ≤ n + 1) (B : Int) :
+    ((2 : Int) ^ n - (2 : Int) ^ (n - (k - 1))) * (B * B) +
+      ((2 : Int) ^ (n - (k - 1)) - 1) * ((B - (2 : Int) ^ k) * (B - (2 : Int) ^ k)) =
+    (2 : Int) ^ n * ((B - 2) * (B - 2) - 4 + 2 * (2 : Int) ^ k) -
+      (B - (2 : Int) ^ k) * (B - (2 : Int) ^ k) ∧
+    ((2 : Int) ^ n - (2 : Int) ^ (n - (k - 1))) * (B * B) +
+      (2 : Int) ^ (n - (k - 1)) * ((B - (2 : Int) ^ k) * (B - (2 : Int) ^ k)) =
+    (2 : Int) ^ n * ((B - 2) * (B - 2) - 4 + 2 * (2 : Int) ^ k) := by
+  have hN : (2 : Int) ^ n = (2 : Int) ^ (n - (k - 1)) * (2 : Int) ^ (k - 1) := by
+    rw [← int_pow_add]; congr 1; omega
+  have hs : (2 : Int) ^ k = 2 * (2 : Int) ^ (k - 1) := by
+    have : k = 1 + (k - 1) := by omega
+    conv => lhs; rw [this]
+    rw [int_pow_add]; rfl
+  have e1 := energyA_bal_poly ((2 : Int) ^ (n - (k - 1))) ((2 : Int) ^ (k - 1)) B
+  have e2 := energyA_unc_poly ((2 : Int) ^ (n - (k - 1))) ((2 : Int) ^ (k - 1)) B
+  rw [← hN, ← hs] at e1 e2
+  have hx : B * B - 4 * B + 4 * (2 : Int) ^ (k - 1) = (B - 2) * (B - 2) - 4 + 2 * (2 : Int) ^ k := by
+    rw [sq_sub_expand B 2, hs]; omega
+  rw [hx] at e1 e2
+  exact ⟨e1, e2⟩
+
+private theorem energyB_key {M r : Nat} (hr1 : 1 ≤ r) (hrM : r ≤ M + 1) (B' : Int) :
+    (2 : Int) ^ M * ((B' + 4) * (B' + 4)) +
+      ((2 : Int) ^ M - (2 : Int) ^ (M - (r - 1))) * (B' * B') +
+      ((2 : Int) ^ (M - (r - 1)) - 1) * ((B' - (2 : Int) ^ r) * (B' - (2 : Int) ^ r)) =
+    (2 : Int) ^ (M + 1) * ((B' + 1) * (B' + 1) + 7 + (2 : Int) ^ r) -
+      (B' - (2 : Int) ^ r) * (B' - (2 : Int) ^ r) := by
+  have hM : (2 : Int) ^ M = (2 : Int) ^ (M - (r - 1)) * (2 : Int) ^ (r - 1) := by
+    rw [← int_pow_add]; congr 1; omega
+  have hs : (2 : Int) ^ r = 2 * (2 : Int) ^ (r - 1) := by
+    have : r = 1 + (r - 1) := by omega
+    conv => lhs; rw [this]
+    rw [int_pow_add]; rfl
+  have hN2 : (2 : Int) ^ (M + 1) = 2 * (2 : Int) ^ M := by rw [Int.pow_succ, Int.mul_comm]
+  have e := energyB_poly ((2 : Int) ^ (M - (r - 1))) ((2 : Int) ^ (r - 1)) B'
+  rw [← hM, ← hs, ← hN2] at e
+  exact e
+
+private theorem two_sq_pow {n : Nat} : (2 : Int) ^ (2 * n) = (2 : Int) ^ n * (2 : Int) ^ n := by
+  rw [← int_pow_add]; congr 1; omega
+
+private theorem mul_pred_succ (N : Int) : (N - 1) * (N + 1) = N * N - 1 := by
+  simp only [Int.sub_mul, Int.mul_add, Int.one_mul, Int.mul_one]; omega
+
+/-- **The cascades gain at most two (v3).** No admissible peak `B ≥ P + 4` satisfies either
+    energy inequality, so the master theorems never prove `nl_bal(2m+1) ≤ parsevalBalNL m - 4`. -/
+theorem cascade_gain_at_most_two {m : Nat} (hm : 3 ≤ m) :
+    (∀ (k : Nat) (B q : Int), 2 ≤ k → k + 1 ≤ 2 * m + 1 → 0 ≤ q →
+      B = (2 : Int) ^ k * (2 * q + 1) → parsevalBalPeak m + 4 ≤ B →
+      ¬ (((2 : Int) ^ (2 * m + 1) - (2 : Int) ^ (2 * m + 1 - (k - 1))) * (B * B) +
+          ((2 : Int) ^ (2 * m + 1 - (k - 1)) - 1) * ((B - (2 : Int) ^ k) * (B - (2 : Int) ^ k)) <
+          (2 : Int) ^ (2 * (2 * m + 1)))) ∧
+    (∀ (r : Nat) (B' q : Int), 3 ≤ r → r ≤ 2 * m → 0 ≤ q →
+      B' = (2 : Int) ^ r * (2 * q + 1) → parsevalBalPeak m + 4 ≤ B' + 4 →
+      ¬ ((2 : Int) ^ (2 * m) * ((B' + 4) * (B' + 4)) +
+          ((2 : Int) ^ (2 * m) - (2 : Int) ^ (2 * m - (r - 1))) * (B' * B') +
+          ((2 : Int) ^ (2 * m - (r - 1)) - 1) * ((B' - (2 : Int) ^ r) * (B' - (2 : Int) ^ r)) <
+          (2 : Int) ^ (2 * (2 * m + 1)))) := by
+  obtain ⟨_, hPN, _, hS2⟩ := peak_facts hm
+  have hP8 : 8 ≤ parsevalBalPeak m := by unfold parsevalBalPeak; omega
+  have hNpos : 0 < (2 : Int) ^ (2 * m + 1) := two_pow_pos _
+  constructor
+  · intro k B q hk2 hkn hq hB hPB hE
+    rw [(energyA_key (n := 2 * m + 1) (by omega) (by omega) B).1, two_sq_pow] at hE
+    have hsB := s_le_of_decomp hq hB
+    have hs4 := four_le_two_pow hk2
+    have hX : parsevalBalPeak m * parsevalBalPeak m ≤ (B - 2) * (B - 2) :=
+      sq_mono (by omega) (by omega)
+    have hBs : (B - (2 : Int) ^ k) * (B - (2 : Int) ^ k) ≤ (B - 2) * (B - 2) :=
+      sq_mono (by omega) (by omega)
+    generalize (2 : Int) ^ (2 * m + 1) = N at *
+    generalize (B - 2) * (B - 2) = X at *
+    have h1 := Int.mul_le_mul_of_nonneg_left (show X + 4 ≤ X - 4 + 2 * (2 : Int) ^ k by omega)
+      (Int.le_of_lt hNpos)
+    have h2 := Int.mul_le_mul_of_nonneg_left (show N + 1 ≤ X by omega) (show 0 ≤ N - 1 by omega)
+    rw [mul_pred_succ, Int.sub_mul, Int.one_mul] at h2
+    rw [Int.mul_add] at h1
+    omega
+  · intro r B' q hr3 hrm hq hB' hPB hE
+    rw [energyB_key (M := 2 * m) (by omega) (by omega) B', two_sq_pow] at hE
+    have hsB := s_le_of_decomp hq hB'
+    have hs8 : (8 : Int) ≤ (2 : Int) ^ r := by
+      have : r = 3 + (r - 3) := by omega
+      rw [this, int_pow_add]
+      have := two_pow_pos (r - 3)
+      change (8 : Int) ≤ 8 * (2 : Int) ^ (r - 3); omega
+    have hY : parsevalBalPeak m * parsevalBalPeak m ≤ (B' + 1) * (B' + 1) :=
+      sq_mono (by omega) (by omega)
+    have hBs1 : (B' - (2 : Int) ^ r) * (B' - (2 : Int) ^ r) ≤ B' * B' := sq_mono (by omega) (by omega)
+    have hBs2 : B' * B' ≤ (B' + 1) * (B' + 1) := sq_mono (by omega) (by omega)
+    generalize (2 : Int) ^ (2 * m + 1) = N at *
+    generalize (B' + 1) * (B' + 1) = Y at *
+    have h1 := Int.mul_le_mul_of_nonneg_left (show Y + 15 ≤ Y + 7 + (2 : Int) ^ r by omega)
+      (Int.le_of_lt hNpos)
+    have h2 := Int.mul_le_mul_of_nonneg_left (show N + 1 ≤ Y by omega) (show 0 ≤ N - 1 by omega)
+    rw [mul_pred_succ, Int.sub_mul, Int.one_mul] at h2
+    rw [Int.mul_add] at h1
+    omega
+
+private theorem two_adic_decomp (x : Nat) (hx : 0 < x) : ∃ j q : Nat, x = 2 ^ j * (2 * q + 1) := by
+  by_cases h : x % 2 = 1
+  · exact ⟨0, x / 2, by rw [Nat.pow_zero, Nat.one_mul]; omega⟩
+  · obtain ⟨j, q, hq⟩ := two_adic_decomp (x / 2) (by omega)
+    refine ⟨j + 1, q, ?_⟩
+    rw [Nat.pow_succ, Nat.mul_assoc, Nat.mul_comm 2 (2 * q + 1), ← Nat.mul_assoc, ← hq]
+    omega
+termination_by x
+decreasing_by omega
+
+private theorem peak_gap_eq {m : Nat} :
+    (2 : Int) ^ (2 * m + 1) - 2 * parsevalBalNL m = parsevalBalPeak m := by
+  unfold parsevalBalNL parsevalBalPeak
+  rw [Int.pow_succ]; omega
+
+/-- **Exact coverage (v3).** Some instance of Master Theorem I-B or II applies at the balanced
+    Parseval ceiling in dimension `2m + 1` iff `b_(m+1) = 1` or `(b_m, b_(m+1), b_(m+2)) = (0,0,1)`,
+    where `b_j = sqrtStep j % 2` is the `j`-th bit of `√2`. -/
+theorem exact_coverage {m : Nat} (hm : 3 ≤ m) :
+    ((∃ (k : Nat) (B q : Int), 2 ≤ k ∧ k + 1 ≤ 2 * m + 1 ∧ 0 ≤ q ∧
+        B = (2 : Int) ^ k * (2 * q + 1) ∧
+        (((2 : Int) ^ (2 * m + 1) - (2 : Int) ^ (2 * m + 1 - (k - 1))) * (B * B) +
+          ((2 : Int) ^ (2 * m + 1 - (k - 1)) - 1) * ((B - (2 : Int) ^ k) * (B - (2 : Int) ^ k)) <
+          (2 : Int) ^ (2 * (2 * m + 1))) ∧
+        (2 : Int) ^ (2 * m + 1) - 2 * parsevalBalNL m ≤ B) ∨
+     (∃ (r : Nat) (B' q : Int), 3 ≤ r ∧ r ≤ 2 * m ∧ 0 ≤ q ∧
+        B' = (2 : Int) ^ r * (2 * q + 1) ∧
+        ((2 : Int) ^ (2 * m) * ((B' + 4) * (B' + 4)) +
+          ((2 : Int) ^ (2 * m) - (2 : Int) ^ (2 * m - (r - 1))) * (B' * B') +
+          ((2 : Int) ^ (2 * m - (r - 1)) - 1) * ((B' - (2 : Int) ^ r) * (B' - (2 : Int) ^ r)) <
+          (2 : Int) ^ (2 * (2 * m + 1))) ∧
+        (2 : Int) ^ (2 * m + 1) - 2 * parsevalBalNL m ≤ B' + 4)) ↔
+    (sqrtStep (m + 1) % 2 = 1 ∨
+      (sqrtStep m % 2 = 0 ∧ sqrtStep (m + 1) % 2 = 0 ∧ sqrtStep (m + 2) % 2 = 1)) := by
+  obtain ⟨_, _, hPle, hS2⟩ := peak_facts hm
+  have hgain := cascade_gain_at_most_two hm
+  rw [peak_gap_eq]
+  constructor
+  · rintro (⟨k, B, q, hk2, hkn, hq, hB, hE, hd⟩ | ⟨r, B', q, hr3, hrm, hq, hB', hE, hd⟩)
+    · -- 4 ∣ B, so B = P or B ≥ P + 4
+      have h4 : B = 4 * ((2 : Int) ^ (k - 2) * (2 * q + 1)) := by
+        have hs : (2 : Int) ^ k = 4 * (2 : Int) ^ (k - 2) := by
+          have : k = 2 + (k - 2) := by omega
+          conv => lhs; rw [this]
+          rw [int_pow_add]; rfl
+        rw [hB, hs, Int.mul_assoc]
+      have hcase : B = parsevalBalPeak m ∨ parsevalBalPeak m + 4 ≤ B := by
+        unfold parsevalBalPeak at hd ⊢; omega
+      rcases hcase with hBP | hge
+      · left; exact ((tierA_exact_criterion hm hk2 hkn B q hq hBP hB).2.mp
+          ((tierA_exact_criterion hm hk2 hkn B q hq hBP hB).1.mp hE))
+      · exact absurd hE (hgain.1 k B q hk2 hkn hq hB hge)
+    · have h8 : B' = 8 * ((2 : Int) ^ (r - 3) * (2 * q + 1)) := by
+        have hs : (2 : Int) ^ r = 8 * (2 : Int) ^ (r - 3) := by
+          have : r = 3 + (r - 3) := by omega
+          conv => lhs; rw [this]
+          rw [int_pow_add]; rfl
+        rw [hB', hs, Int.mul_assoc]
+      have hcase : B' + 4 = parsevalBalPeak m ∨ parsevalBalPeak m + 4 ≤ B' + 4 := by
+        unfold parsevalBalPeak at hd ⊢; omega
+      rcases hcase with hBP | hge
+      · have hdig := (tierB_exact_criterion hm hr3 hrm B' q hq hBP hB').2.mp
+          ((tierB_exact_criterion hm hr3 hrm B' q hq hBP hB').1.mp hE)
+        have hev : sqrtStep m % 2 = 0 := by
+          unfold parsevalBalPeak at hBP
+          have : (sqrtStep m : Int) % 2 = 0 := by omega
+          omega
+        omega
+      · exact absurd hE (hgain.2 r B' q hr3 hrm hq hB' hge)
+  · intro hdig
+    by_cases hA : sqrtStep (m + 1) % 2 = 1
+    · left
+      obtain ⟨j, q, hjq⟩ := two_adic_decomp (sqrtStep m + 1) (by omega)
+      have hjqI : (sqrtStep m : Int) + 1 = (2 : Int) ^ j * (2 * (q : Int) + 1) := by exact_mod_cast hjq
+      have hB : parsevalBalPeak m = (2 : Int) ^ (j + 2) * (2 * (q : Int) + 1) := by
+        unfold parsevalBalPeak
+        rw [hjqI, int_pow_add]
+        show (4 : Int) * ((2 : Int) ^ j * (2 * (q : Int) + 1)) = (2 : Int) ^ j * 4 * (2 * (q : Int) + 1)
+        rw [Int.mul_comm ((2 : Int) ^ j) 4, Int.mul_assoc]
+      have hkm : j + 2 ≤ m + 1 :=
+        pow_le_imp_le (Int.le_trans (s_le_of_decomp (Int.ofNat_zero_le q) hB) hPle)
+      have hcrit := tierA_exact_criterion hm (k := j + 2) (by omega) (by omega)
+        (parsevalBalPeak m) q (Int.ofNat_zero_le q) rfl hB
+      exact ⟨j + 2, parsevalBalPeak m, q, by omega, by omega, Int.ofNat_zero_le q, hB,
+        hcrit.1.mpr (hcrit.2.mpr hA), Int.le_refl _⟩
+    · right
+      have hev : sqrtStep m % 2 = 0 := by omega
+      have hB2 : sqrtStep (m + 2) % 2 = 1 := by omega
+      obtain ⟨j, q, hjq⟩ := two_adic_decomp (sqrtStep m) (by omega)
+      have hj1 : 1 ≤ j := by
+        apply Nat.le_of_not_lt; intro hj0
+        have : j = 0 := by omega
+        subst this; rw [Nat.pow_zero, Nat.one_mul] at hjq; omega
+      have hjqI : (sqrtStep m : Int) = (2 : Int) ^ j * (2 * (q : Int) + 1) := by exact_mod_cast hjq
+      have hB' : parsevalBalPeak m - 4 = (2 : Int) ^ (j + 2) * (2 * (q : Int) + 1) := by
+        have : parsevalBalPeak m - 4 = 4 * (sqrtStep m : Int) := by unfold parsevalBalPeak; omega
+        rw [this, hjqI, int_pow_add]
+        show (4 : Int) * ((2 : Int) ^ j * (2 * (q : Int) + 1)) = (2 : Int) ^ j * 4 * (2 * (q : Int) + 1)
+        rw [Int.mul_comm ((2 : Int) ^ j) 4, Int.mul_assoc]
+      have hrm : j + 2 ≤ m + 1 :=
+        pow_le_imp_le (Int.le_trans (s_le_of_decomp (Int.ofNat_zero_le q) hB')
+          (by have := hPle; omega))
+      have hcrit := tierB_exact_criterion hm (r := j + 2) (by omega) (by omega)
+        (parsevalBalPeak m - 4) q (Int.ofNat_zero_le q) (by omega) hB'
+      exact ⟨j + 2, parsevalBalPeak m - 4, q, by omega, by omega, Int.ofNat_zero_le q, hB',
+        hcrit.1.mpr (hcrit.2.mpr (Or.inr hB2)), by omega⟩
+
+/-- Linear twist: a zero of `W_F` at `a0` makes `F ⊕ (a0 · x)` balanced, with the same
+    nonlinearity. -/
+private theorem twist_balanced_nl {n : Nat} (F : Vec n → Bool) (a0 : Vec n) (d : Int)
+    (hnl : hasNonlinearityAtLeast n F d) (hz : walshBool F a0 = 0) :
+    isBalanced n (fun x => xor (F x) (dot a0 x)) ∧
+    hasNonlinearityAtLeast n (fun x => xor (F x) (dot a0 x)) d := by
+  constructor
+  · unfold walshBool walsh at hz
+    have h1 : ∀ x : Vec n, sign (F x) * sign (dot a0 x) =
+        1 - 2 * (if xor (F x) (dot a0 x) then 1 else 0) := by
+      intro x; cases F x <;> cases dot a0 x <;> rfl
+    rw [sumVecs_congr h1, sumVecs_sub, sumVecs_const, sumVecs_mul_left, Int.mul_one] at hz
+    unfold isBalanced hammingWeight
+    dsimp only
+    omega
+  · intro a c
+    have h0 := hnl (xorVec a a0) c
+    unfold hammingDist at h0 ⊢
+    have h : ∀ x : Vec n,
+        (if (xor (F x) (dot a0 x) != affine a c x) = true then (1 : Int) else 0) =
+        (if (F x != affine (xorVec a a0) c x) = true then (1 : Int) else 0) := by
+      intro x
+      unfold affine; rw [dot_xor_left]
+      cases F x <;> cases dot a x <;> cases dot a0 x <;> cases c <;> rfl
+    rw [sumVecs_congr h]; exact h0
+
+/-- **Beating the balanced Parseval ceiling, exactly characterised (v3).** -/
+theorem digit_criterion_beats_balanced_parseval {m : Nat} (hm : 3 ≤ m)
+    (hdig : sqrtStep (m + 1) % 2 = 1 ∨
+      (sqrtStep m % 2 = 0 ∧ sqrtStep (m + 1) % 2 = 0 ∧ sqrtStep (m + 2) % 2 = 1)) :
+    ¬ ∃ F : Vec (2 * m + 1) → Bool,
+      isBalanced (2 * m + 1) F ∧ hasNonlinearityAtLeast (2 * m + 1) F (parsevalBalNL m) := by
+  rcases (exact_coverage hm).mpr hdig with
+    ⟨k, B, q, hk2, hkn, hq, hB, hE, hd⟩ | ⟨r, B', q, hr3, hrm, hq, hB', hE, hd⟩
+  · exact balanced_tierA_no_nl hk2 hkn B q hq hB hE _ hd
+  · exact balanced_tierB_no_nl (m := 2 * m) hr3 hrm B' q hq hB' hE _ hd
+
+/-- **Zero-free spectra in every covered dimension (v3).** -/
+theorem covered_dimension_zero_free {m : Nat} (hm : 3 ≤ m)
+    (hdig : sqrtStep (m + 1) % 2 = 1 ∨
+      (sqrtStep m % 2 = 0 ∧ sqrtStep (m + 1) % 2 = 0 ∧ sqrtStep (m + 2) % 2 = 1)) :
+    ∀ F : Vec (2 * m + 1) → Bool, hasNonlinearityAtLeast (2 * m + 1) F (parsevalBalNL m) →
+      ∀ a : Vec (2 * m + 1), walshBool F a ≠ 0 := by
+  intro F hnl a hz
+  obtain ⟨hbal, hnl'⟩ := twist_balanced_nl F a _ hnl hz
+  exact digit_criterion_beats_balanced_parseval hm hdig ⟨_, hbal, hnl'⟩
+
+/-- **2-adic rigidity in every Tier-A dimension (v3).** If `b_(m+1) = 1` and
+    `parsevalBalPeak m = 2^k (2q + 1)`, every function reaching the ceiling has
+    `W_F(a) ≡ 2^k (mod 2^(k+1))` for all `a`. -/
+theorem tierA_dimension_residue {m k : Nat} (hm : 3 ≤ m) (hA : sqrtStep (m + 1) % 2 = 1)
+    (hk2 : 2 ≤ k) (q : Int) (hq : 0 ≤ q) (hB : parsevalBalPeak m = (2 : Int) ^ k * (2 * q + 1)) :
+    ∀ F : Vec (2 * m + 1) → Bool, hasNonlinearityAtLeast (2 * m + 1) F (parsevalBalNL m) →
+      ∀ a : Vec (2 * m + 1), walshBool F a % (2 : Int) ^ (k + 1) = (2 : Int) ^ k := by
+  intro F hnl
+  obtain ⟨_, _, hPle, _⟩ := peak_facts hm
+  have hkm : k ≤ m + 1 := pow_le_imp_le (Int.le_trans (s_le_of_decomp hq hB) hPle)
+  have hodd := (digitA hm).mpr hA
+  have hgap := tierA_gap (n := 2 * m + 1) hk2 (by omega) (parsevalBalPeak m) q hB hodd
+  have hs4 := four_le_two_pow hk2
+  have hNpos : 0 < (2 : Int) ^ (2 * m + 1) := two_pow_pos _
+  have hEk : ((2 : Int) ^ (2 * m + 1) - (2 : Int) ^ (2 * m + 1 - (k - 1))) *
+        (parsevalBalPeak m * parsevalBalPeak m) +
+      (2 : Int) ^ (2 * m + 1 - (k - 1)) *
+        ((parsevalBalPeak m - (2 : Int) ^ k) * (parsevalBalPeak m - (2 : Int) ^ k)) <
+      (2 : Int) ^ (2 * (2 * m + 1)) := by
+    rw [(energyA_key (n := 2 * m + 1) (by omega) (by omega) _).2, two_sq_pow]
+    have := Int.mul_lt_mul_of_pos_left
+      (show (parsevalBalPeak m - 2) * (parsevalBalPeak m - 2) - 4 + 2 * (2 : Int) ^ k <
+        (2 : Int) ^ (2 * m + 1) by omega) hNpos
+    exact this
+  exact unconstrained_exact_residue (n := 2 * m + 1) hk2 (by omega) F (parsevalBalPeak m) q hq hB
+    (by omega) (abs_walshBool_le_of_nl F (parsevalBalNL m) (parsevalBalPeak m) hnl
+      (by rw [peak_gap_eq]; exact Int.le_refl _)) hEk
 #print axioms unconstrained_exact_residue
 #print axioms balanced_tierA_no_nl
 #print axioms balanced_tierB_no_nl
@@ -2420,4 +3117,11 @@ theorem no_balanced_41var_nl1099510886320 :
 #print axioms no_balanced_39var_nl274877536216
 #print axioms no_balanced_41var_nl1099510886320
 
+#print axioms tierA_exact_criterion
+#print axioms tierB_exact_criterion
+#print axioms cascade_gain_at_most_two
+#print axioms exact_coverage
+#print axioms digit_criterion_beats_balanced_parseval
+#print axioms covered_dimension_zero_free
+#print axioms tierA_dimension_residue
 end GeneralOddParseval

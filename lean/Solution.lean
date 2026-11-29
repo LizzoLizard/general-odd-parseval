@@ -71,6 +71,9 @@ private theorem sqrtStep_eq : ∀ m : Nat, sqrtStep m = GeneralOddParseval.sqrtS
           then 2 * GeneralOddParseval.sqrtStep (m + 2) + 1 else 2 * GeneralOddParseval.sqrtStep (m + 2))
     rw [sqrtStep_eq (m + 2)]
 
+private theorem sqrtStep_fn : sqrtStep = GeneralOddParseval.sqrtStep := by
+  funext m; exact sqrtStep_eq m
+
 private theorem parsevalBalPeak_fn : parsevalBalPeak = GeneralOddParseval.parsevalBalPeak := by
   funext m
   unfold parsevalBalPeak GeneralOddParseval.parsevalBalPeak
@@ -217,5 +220,105 @@ theorem no_balanced_41var_nl1099510886320 :
     ¬ ∃ F : Vec 41 → Bool, isBalanced 41 F ∧ hasNonlinearityAtLeast 41 F 1099510886320 := by
   rw [isBalanced_fn, hasNonlinearityAtLeast_fn]
   exact GeneralOddParseval.no_balanced_41var_nl1099510886320
+
+/-! ## Version 3: exact coverage of the two cascades -/
+
+/-- **Tier-A exact criterion (v3).** At the balanced peak, the balanced Tier-A energy inequality
+    holds iff `(B - 2)^2 < 2^(2m+1)`, iff the bit `b_(m+1)` of `√2` is `1`. -/
+theorem tierA_exact_criterion {m k : Nat} (hm : 3 ≤ m) (hk2 : 2 ≤ k) (hkn : k + 1 ≤ 2 * m + 1)
+    (B q : Int) (hq : 0 ≤ q) (hBP : B = parsevalBalPeak m) (hB : B = (2 : Int) ^ k * (2 * q + 1)) :
+    ((((2 : Int) ^ (2 * m + 1) - (2 : Int) ^ (2 * m + 1 - (k - 1))) * (B * B) +
+       ((2 : Int) ^ (2 * m + 1 - (k - 1)) - 1) * ((B - (2 : Int) ^ k) * (B - (2 : Int) ^ k)) <
+       (2 : Int) ^ (2 * (2 * m + 1))) ↔
+      (B - 2) * (B - 2) < (2 : Int) ^ (2 * m + 1)) ∧
+    ((B - 2) * (B - 2) < (2 : Int) ^ (2 * m + 1) ↔ sqrtStep (m + 1) % 2 = 1) := by
+  rw [parsevalBalPeak_fn] at hBP; rw [sqrtStep_fn]
+  exact GeneralOddParseval.tierA_exact_criterion hm hk2 hkn B q hq hBP hB
+
+/-- **Tier-B exact criterion (v3).** With `B' = P - 4` (the Tier-B shape needs `8 ∣ B'`, i.e.
+    `b_m = 0`), the Tier-B energy inequality on `2m + 1` variables holds iff
+    `(P - 3)^2 < 2^(2m+1)`, iff `b_(m+1) = 1` or `b_(m+2) = 1`. -/
+theorem tierB_exact_criterion {m r : Nat} (hm : 3 ≤ m) (hr3 : 3 ≤ r) (hrm : r ≤ 2 * m)
+    (B' q : Int) (hq : 0 ≤ q) (hBP : B' + 4 = parsevalBalPeak m)
+    (hB' : B' = (2 : Int) ^ r * (2 * q + 1)) :
+    (((2 : Int) ^ (2 * m) * ((B' + 4) * (B' + 4)) +
+       ((2 : Int) ^ (2 * m) - (2 : Int) ^ (2 * m - (r - 1))) * (B' * B') +
+       ((2 : Int) ^ (2 * m - (r - 1)) - 1) * ((B' - (2 : Int) ^ r) * (B' - (2 : Int) ^ r)) <
+       (2 : Int) ^ (2 * (2 * m + 1))) ↔
+      (B' + 1) * (B' + 1) < (2 : Int) ^ (2 * m + 1)) ∧
+    ((B' + 1) * (B' + 1) < (2 : Int) ^ (2 * m + 1) ↔
+      (sqrtStep (m + 1) % 2 = 1 ∨ sqrtStep (m + 2) % 2 = 1)) := by
+  rw [parsevalBalPeak_fn] at hBP; rw [sqrtStep_fn]
+  exact GeneralOddParseval.tierB_exact_criterion hm hr3 hrm B' q hq hBP hB'
+
+/-- **The cascades gain at most two (v3).** No admissible peak `B ≥ P + 4` satisfies either
+    energy inequality, so the master theorems never prove `nl_bal(2m+1) ≤ parsevalBalNL m - 4`. -/
+theorem cascade_gain_at_most_two {m : Nat} (hm : 3 ≤ m) :
+    (∀ (k : Nat) (B q : Int), 2 ≤ k → k + 1 ≤ 2 * m + 1 → 0 ≤ q →
+      B = (2 : Int) ^ k * (2 * q + 1) → parsevalBalPeak m + 4 ≤ B →
+      ¬ (((2 : Int) ^ (2 * m + 1) - (2 : Int) ^ (2 * m + 1 - (k - 1))) * (B * B) +
+          ((2 : Int) ^ (2 * m + 1 - (k - 1)) - 1) * ((B - (2 : Int) ^ k) * (B - (2 : Int) ^ k)) <
+          (2 : Int) ^ (2 * (2 * m + 1)))) ∧
+    (∀ (r : Nat) (B' q : Int), 3 ≤ r → r ≤ 2 * m → 0 ≤ q →
+      B' = (2 : Int) ^ r * (2 * q + 1) → parsevalBalPeak m + 4 ≤ B' + 4 →
+      ¬ ((2 : Int) ^ (2 * m) * ((B' + 4) * (B' + 4)) +
+          ((2 : Int) ^ (2 * m) - (2 : Int) ^ (2 * m - (r - 1))) * (B' * B') +
+          ((2 : Int) ^ (2 * m - (r - 1)) - 1) * ((B' - (2 : Int) ^ r) * (B' - (2 : Int) ^ r)) <
+          (2 : Int) ^ (2 * (2 * m + 1)))) := by
+  rw [parsevalBalPeak_fn]
+  exact GeneralOddParseval.cascade_gain_at_most_two hm
+
+/-- **Exact coverage (v3).** Some instance of Master Theorem I-B or II applies at the balanced
+    Parseval ceiling in dimension `2m + 1` iff `b_(m+1) = 1` or `(b_m, b_(m+1), b_(m+2)) = (0,0,1)`,
+    where `b_j = sqrtStep j % 2` is the `j`-th bit of `√2`. -/
+theorem exact_coverage {m : Nat} (hm : 3 ≤ m) :
+    ((∃ (k : Nat) (B q : Int), 2 ≤ k ∧ k + 1 ≤ 2 * m + 1 ∧ 0 ≤ q ∧
+        B = (2 : Int) ^ k * (2 * q + 1) ∧
+        (((2 : Int) ^ (2 * m + 1) - (2 : Int) ^ (2 * m + 1 - (k - 1))) * (B * B) +
+          ((2 : Int) ^ (2 * m + 1 - (k - 1)) - 1) * ((B - (2 : Int) ^ k) * (B - (2 : Int) ^ k)) <
+          (2 : Int) ^ (2 * (2 * m + 1))) ∧
+        (2 : Int) ^ (2 * m + 1) - 2 * parsevalBalNL m ≤ B) ∨
+     (∃ (r : Nat) (B' q : Int), 3 ≤ r ∧ r ≤ 2 * m ∧ 0 ≤ q ∧
+        B' = (2 : Int) ^ r * (2 * q + 1) ∧
+        ((2 : Int) ^ (2 * m) * ((B' + 4) * (B' + 4)) +
+          ((2 : Int) ^ (2 * m) - (2 : Int) ^ (2 * m - (r - 1))) * (B' * B') +
+          ((2 : Int) ^ (2 * m - (r - 1)) - 1) * ((B' - (2 : Int) ^ r) * (B' - (2 : Int) ^ r)) <
+          (2 : Int) ^ (2 * (2 * m + 1))) ∧
+        (2 : Int) ^ (2 * m + 1) - 2 * parsevalBalNL m ≤ B' + 4)) ↔
+    (sqrtStep (m + 1) % 2 = 1 ∨
+      (sqrtStep m % 2 = 0 ∧ sqrtStep (m + 1) % 2 = 0 ∧ sqrtStep (m + 2) % 2 = 1)) := by
+  rw [parsevalBalNL_fn, sqrtStep_fn]
+  exact GeneralOddParseval.exact_coverage hm
+
+/-- **Beating the balanced Parseval ceiling, exactly characterised (v3).** -/
+theorem digit_criterion_beats_balanced_parseval {m : Nat} (hm : 3 ≤ m)
+    (hdig : sqrtStep (m + 1) % 2 = 1 ∨
+      (sqrtStep m % 2 = 0 ∧ sqrtStep (m + 1) % 2 = 0 ∧ sqrtStep (m + 2) % 2 = 1)) :
+    ¬ ∃ F : Vec (2 * m + 1) → Bool,
+      isBalanced (2 * m + 1) F ∧ hasNonlinearityAtLeast (2 * m + 1) F (parsevalBalNL m) := by
+  rw [sqrtStep_fn] at hdig
+  rw [isBalanced_fn, hasNonlinearityAtLeast_fn, parsevalBalNL_fn]
+  exact GeneralOddParseval.digit_criterion_beats_balanced_parseval hm hdig
+
+/-- **Zero-free spectra in every covered dimension (v3).** -/
+theorem covered_dimension_zero_free {m : Nat} (hm : 3 ≤ m)
+    (hdig : sqrtStep (m + 1) % 2 = 1 ∨
+      (sqrtStep m % 2 = 0 ∧ sqrtStep (m + 1) % 2 = 0 ∧ sqrtStep (m + 2) % 2 = 1)) :
+    ∀ F : Vec (2 * m + 1) → Bool, hasNonlinearityAtLeast (2 * m + 1) F (parsevalBalNL m) →
+      ∀ a : Vec (2 * m + 1), walshBool F a ≠ 0 := by
+  rw [sqrtStep_fn] at hdig
+  rw [hasNonlinearityAtLeast_fn, parsevalBalNL_fn, walshBool_fn]
+  exact GeneralOddParseval.covered_dimension_zero_free hm hdig
+
+/-- **2-adic rigidity in every Tier-A dimension (v3).** If `b_(m+1) = 1` and
+    `parsevalBalPeak m = 2^k (2q + 1)`, every function reaching the ceiling has
+    `W_F(a) ≡ 2^k (mod 2^(k+1))` for all `a`. -/
+theorem tierA_dimension_residue {m k : Nat} (hm : 3 ≤ m) (hA : sqrtStep (m + 1) % 2 = 1)
+    (hk2 : 2 ≤ k) (q : Int) (hq : 0 ≤ q) (hB : parsevalBalPeak m = (2 : Int) ^ k * (2 * q + 1)) :
+    ∀ F : Vec (2 * m + 1) → Bool, hasNonlinearityAtLeast (2 * m + 1) F (parsevalBalNL m) →
+      ∀ a : Vec (2 * m + 1), walshBool F a % (2 : Int) ^ (k + 1) = (2 : Int) ^ k := by
+  rw [sqrtStep_fn] at hA; rw [parsevalBalPeak_fn] at hB
+  rw [hasNonlinearityAtLeast_fn, parsevalBalNL_fn, walshBool_fn]
+  exact GeneralOddParseval.tierA_dimension_residue hm hA hk2 q hq hB
 
 end GeneralOddParsevalChallenge

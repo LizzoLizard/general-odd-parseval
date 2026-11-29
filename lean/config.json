@@ -18,7 +18,14 @@
         "GeneralOddParsevalChallenge.no_balanced_35var_nl17179776502",
         "GeneralOddParsevalChallenge.no_balanced_37var_nl68719291372",
         "GeneralOddParsevalChallenge.no_balanced_39var_nl274877536216",
-        "GeneralOddParsevalChallenge.no_balanced_41var_nl1099510886320"
+        "GeneralOddParsevalChallenge.no_balanced_41var_nl1099510886320",
+        "GeneralOddParsevalChallenge.tierA_exact_criterion",
+        "GeneralOddParsevalChallenge.tierB_exact_criterion",
+        "GeneralOddParsevalChallenge.cascade_gain_at_most_two",
+        "GeneralOddParsevalChallenge.exact_coverage",
+        "GeneralOddParsevalChallenge.digit_criterion_beats_balanced_parseval",
+        "GeneralOddParsevalChallenge.covered_dimension_zero_free",
+        "GeneralOddParsevalChallenge.tierA_dimension_residue"
     ],
     "permitted_axioms": [
         "propext",

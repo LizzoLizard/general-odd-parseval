@@ -48,7 +48,7 @@ classification:
 
 status:
   scope: >-
-    All 17 public theorems of lean/GeneralOddParseval.lean are proved with no hypotheses beyond
+    All 24 public theorems of lean/GeneralOddParseval.lean are proved with no hypotheses beyond
     those in their statements. No lower bounds (constructions) are formalized, so the explicit
     cases are upper bounds only.
   sorry_count: 0
@@ -170,5 +170,33 @@ alignment:
       status: "proved"
     - source: "Corollary, n = 41"
       lean: "no_balanced_41var_nl1099510886320"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 5.1 (Tier A criterion)"
+      lean: "tierA_exact_criterion"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 5.2 (Tier B criterion)"
+      lean: "tierB_exact_criterion"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 5.3 (gain at most 2)"
+      lean: "cascade_gain_at_most_two"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary 5.4 (digit characterisation)"
+      lean: "exact_coverage"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary 5.4 (exclusion)"
+      lean: "digit_criterion_beats_balanced_parseval"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary 5.6 (zero-free spectra)"
+      lean: "covered_dimension_zero_free"
+      module: "Solution"
+      status: "proved"
+    - source: "Corollary 5.6 (Tier-A residue)"
+      lean: "tierA_dimension_residue"
       module: "Solution"
       status: "proved"

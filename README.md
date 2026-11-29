@@ -10,7 +10,7 @@
 Project page: https://lizzolizard.github.io/general-odd-parseval/
 
 **Author:** Daniel Ayomide Shittu, Rowan University (`ologicstudy@gmail.com`)  
-**Archive:** https://doi.org/10.5281/zenodo.24656329 (all versions; v1.0.0: 10.5281/zenodo.24656330, v2.0.0: 10.5281/zenodo.24656965)  
+**Archive:** https://doi.org/10.5281/zenodo.24656329 (all versions; v1.0.0: 10.5281/zenodo.24656330, v2.0.0: 10.5281/zenodo.24656965, v3.0.0: 10.5281/zenodo.24658042)  
 **Formal verification:** standalone Lean 4.15.0, no Mathlib, no imports in the proof file, no `sorry`,
 no `native_decide`, no `set_option`, no custom axioms.
 
@@ -19,10 +19,10 @@ no `native_decide`, no `set_option`, no custom axioms.
 | Path | What it is |
 |---|---|
 | `paper/paper.tex`, `paper/paper.pdf` | The preprint (CC BY 4.0, see `paper/LICENSE`). |
-| `lean/GeneralOddParseval.lean` | The proof (2,423 lines, 17 public theorems). |
+| `lean/GeneralOddParseval.lean` | The proof (3,127 lines, 24 public theorems). |
 | `lean/ChallengeDefs.lean` | The definitions used in the statements: Boolean vectors, Hamming distance, affine functions, balanced, nonlinearity, Walsh transform, `sqrtStep`, the balanced Parseval ceiling. No imports. |
-| `lean/Challenge.lean` | The 17 statements, each with `sorry`. Together with `ChallengeDefs.lean` this is everything a reader has to trust. |
-| `lean/Solution.lean` | Proofs of those 17 statements, taken from `GeneralOddParseval.lean`. It first shows the two files' definitions agree. |
+| `lean/Challenge.lean` | The 24 statements, each with `sorry`. Together with `ChallengeDefs.lean` this is everything a reader has to trust. |
+| `lean/Solution.lean` | Proofs of those 24 statements, taken from `GeneralOddParseval.lean`. It first shows the two files' definitions agree. |
 | `lean/config.json`, `lean/check_comparator.sh` | The comparator check: Solution must prove exactly the statements of Challenge. |
 | `lean/SHA256SUMS` | Checksums of the Lean files. |
 | `formalization.yaml` | Machine-readable summary of what is formalized ([formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml) format). |
@@ -45,6 +45,12 @@ no `native_decide`, no `set_option`, no custom axioms.
 6. Infinite family 2 (`infinitely_many_odd_unconstrained_zero_free`): infinitely many odd dimensions in
    which every function (balanced or not) reaching parsevalBalNL(m) has W_F(a) ≡ 4 (mod 8) everywhere.
 7. Eleven explicit corollaries: n ∈ {7, 9, 13, 17, 27, 29, 33, 35, 37, 39, 41}.
+8. Version 3, exact coverage. With b_j = sqrtStep j % 2 (the binary digits of √2):
+   `tierA_exact_criterion` and `tierB_exact_criterion` (each cascade applies at the ceiling iff a
+   digit condition holds), `cascade_gain_at_most_two` (no larger peak helps), `exact_coverage`
+   (some instance applies iff b_(m+1) = 1 or (b_m, b_(m+1), b_(m+2)) = (0, 0, 1)),
+   `digit_criterion_beats_balanced_parseval`, `covered_dimension_zero_free` and
+   `tierA_dimension_residue`.
 
 The main statement, from `lean/Challenge.lean`:
 
@@ -57,18 +63,22 @@ theorem infinitely_many_odd_beat_balanced_parseval (M : Nat) :
 
 ## Which odd dimensions are covered?
 
-Applying the two cascade theorems directly at the balanced Parseval peak covers more than the
-infinite families. Checking their exact hypotheses for every odd n from 7 to 8001 (`analysis/`) gives:
+Version 3 answers this exactly. Writing b_j for the last bit of ⌊2^(j−2)√2⌋ (the binary digits of √2):
 
-- **Coverage:** 2,486 of 3,998 odd n (62.2%). Up to 41 the covered n are exactly the eleven listed above;
-  11, 15, 19, 21, 23, 25 and 31 are not covered. No dimension gains more than 2.
-- **Digit rule:** writing b_j for the last bit of ⌊2^(j−2)√2⌋, n = 2m + 1 is covered exactly when
-  b_{m+1} = 1 (Tier A) or (b_m, b_{m+1}, b_{m+2}) = (0, 0, 1) (Tier B). No exceptions up to n = 8001.
+- **Exact criterion (proved, and in Lean as `exact_coverage`):** the two cascade theorems exclude the
+  balanced Parseval ceiling in dimension n = 2m + 1 ≥ 7 if and only if b_{m+1} = 1 (Tier A) or
+  (b_m, b_{m+1}, b_{m+2}) = (0, 0, 1) (Tier B).
+- **Gain at most 2 (`cascade_gain_at_most_two`):** no larger peak ever satisfies either energy inequality.
+- **Zero-free spectra (`covered_dimension_zero_free`):** in every covered dimension, every Boolean function
+  reaching the ceiling has no Walsh zeros; in Tier A dimensions W_F(a) ≡ 2^k (mod 2^(k+1)) everywhere
+  (`tierA_dimension_residue`).
+- **Counting (paper only):** at least (√(4X − 19) − 3)/2 odd n ≤ X are covered.
+- **Data:** 6,249 of the 9,998 odd n with 7 ≤ n ≤ 20,001 are covered (62.5%). Up to 41 the covered n are
+  exactly the eleven listed above; 11, 15, 19, 21, 23, 25 and 31 are not.
 - **Density:** if the binary digits of √2 behave like random bits, the share tends to 1/2 + 1/8 = 5/8.
-  Proving that would need base-2 normality of √2, which is open, so "infinitely many" is essentially
-  the best unconditional statement this method can give.
+  Proving that would need base-2 normality of √2, which is open.
 
-This part is computational and not formalized in Lean.
+The exact checks are in `analysis/v3_checks.py`.
 
 ## Relation to earlier results
 
@@ -99,10 +109,10 @@ It stops at the first failure. It:
 3. checks that none of `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `implemented_by`,
    `extern`, `set_option` or `opaque` appears outside comments in the definition and proof files;
 4. compiles the four Lean files;
-5. runs the comparator check: for each of the 17 theorems, the statement in Solution must be
+5. runs the comparator check: for each of the 24 theorems, the statement in Solution must be
    identical to the one in Challenge, every definition it uses must be identical, and the proof
    may use only Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`;
-6. prints the axioms of the 17 theorems in the proof file and checks they are within those three.
+6. prints the axioms of the 24 theorems in the proof file and checks they are within those three.
 
 With Lake you can also run `lake build` and then `lean/check_comparator.sh`.
 

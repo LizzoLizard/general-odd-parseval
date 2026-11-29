@@ -8,7 +8,7 @@ authors:
 type: software
 date-released: 2026-11-29
 doi: "10.5281/zenodo.24656329"
-version: "v2.0.0"
+version: "v3.0.0"
 license: MIT
 keywords:
   - Boolean functions

@@ -37,3 +37,14 @@ python3 coverage.py 1000      # coverage table for odd n up to 2001
 python3 criterion.py 4000     # digit rule, every odd n up to 8001
 ```
 This analysis is computational and not part of the Lean formalization.
+
+## Version 3: the digit rule is now a theorem
+
+Version 3 proves the digit rule above (paper, Section 5; Lean: `exact_coverage`), shows that no
+larger peak ever helps (`cascade_gain_at_most_two`), and gives the bound
+C(X) ≥ (√(4X − 19) − 3)/2 on the number of covered odd n ≤ X (paper only).
+`v3_checks.py` checks these statements in exact integer arithmetic for every odd n ≤ 20001:
+
+```sh
+python3 v3_checks.py 10000
+```

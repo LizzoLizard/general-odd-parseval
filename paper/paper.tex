@@ -30,7 +30,7 @@ A Standalone Pure-Lean~4 Formalization}
 
 \author{Daniel Ayomide Shittu\thanks{Email: \texttt{ologicstudy@gmail.com}. Standalone Lean~4.15.0 formalization and one-command verification package archived with this preprint at \url{https://doi.org/10.5281/zenodo.24656329} and \url{https://github.com/LizzoLizard/general-odd-parseval}. This paper is licensed under CC~BY~4.0; the code is MIT.}\\
 Rowan University, Glassboro, NJ, USA}
-\date{Preprint, version~2 (November 2026)}
+\date{Preprint, version~3, November 2026}
 
 \begin{document}
 \maketitle
@@ -47,7 +47,9 @@ We develop a unified $2$-adic Reed--Muller Walsh-cascade framework and prove \te
 \end{enumerate}
 Alongside the Tier-A $2$-adic Reed--Muller cascade (arbitrary $2$-adic valuation $k = v_2(B) \ge 2$), we prove a sharper \textbf{Tier-B Hyperplane $L$-Descent Master Theorem} (\code{balanced\_tierB\_no\_nl}) for peaks $B \equiv 4 \pmod 8$, exploiting an involutive linear hyperplane shear onto $L = v^\perp$ (where $v = \bigoplus_{F(x)=1} x$ is the support XOR) to recurse on $W_F|_L \equiv 0 \pmod 8$. As concrete corollaries, we machine-verify strict Parseval exclusions across eleven odd dimensions $n \in \{7, 9, 13, 17, 27, 29, 33, 35, 37, 39, 41\}$, including $n = 27$ ($\nlbal(27) \le 67{,}103{,}068$) and $n = 33$ ($\nlbal(33) \le 4{,}294{,}920{,}952$) via Tier-B descent and $n = 41$ ($\nlbal(41) \le 1{,}099{,}510{,}886{,}318$, valuation $k = 5$).
 
-Every definition and theorem is formalized from first principles in a single standalone file \code{GeneralOddParseval.lean} ($2{,}423$ lines, $17$ audited public theorems) verified under \textbf{Lean~4.15.0} with \textbf{zero Mathlib}, \textbf{zero external imports}, \textbf{zero \code{sorry}}, \textbf{zero \code{native\_decide}}, \textbf{zero \code{set\_option}}, and strictly standard kernel axioms.
+Version~3 determines the reach of the two master theorems exactly. Writing $b_j = \lfloor 2^{j-2}\sqrt{2}\rfloor \bmod 2$, we prove that the two theorems exclude the balanced Parseval ceiling in dimension $n = 2m+1 \ge 7$ \emph{if and only if} $b_{m+1} = 1$ (Tier~A) or $(b_m, b_{m+1}, b_{m+2}) = (0,0,1)$ (Tier~B), and that no choice of a larger peak ever helps, so neither theorem can improve the ceiling by more than~$2$ in any odd dimension. Previously this criterion was a computational observation up to $n = 8001$. Adapting the binary-digit counting argument of Bailey, Borwein, Crandall and Pomerance, at least $\bigl(\sqrt{4X - 19} - 3\bigr)/2$ odd dimensions $7 \le n \le X$ are covered. In every covered dimension, every Boolean function attaining the ceiling has a zero-free Walsh spectrum, and in every Tier~A dimension its spectrum is $2$-adically rigid: $W_F(a) \equiv 2^k \pmod{2^{k+1}}$ with $k = v_2(B_{\mathrm{bal}})$.
+
+Every definition and theorem is formalized from first principles in a single standalone file \code{GeneralOddParseval.lean} ($3{,}127$ lines, $24$ audited public theorems) verified under \textbf{Lean~4.15.0} with \textbf{zero Mathlib}, \textbf{zero external imports}, \textbf{zero \code{sorry}}, \textbf{zero \code{native\_decide}}, \textbf{zero \code{set\_option}}, and strictly standard kernel axioms.
 \end{abstract}
 
 \section{Introduction}
@@ -186,31 +188,158 @@ For every $M \in \N$, there exists $m \ge 3$ with $n = 2m + 1 \ge M$ such that \
 \]
 \end{theorem}
 
-\section{Which Odd Dimensions Are Covered?}\label{sec:coverage}
-The infinite-family theorems use only the $0 \to 1$ transitions of the bit sequence $b_m = q(m) \bmod 2$. Applying Master Theorems I-B and II directly at the balanced peak $B = B_{\mathrm{bal}}(2m+1)$ covers more dimensions. We checked their exact hypotheses (the inequalities \eqref{eq:tierA-bal} and that of Theorem~II, in exact integer arithmetic) for every $m$ with $3 \le m \le 4000$, that is, every odd $n$ with $7 \le n \le 8001$. In this range, $n = 2m + 1$ is covered if and only if
+\section{Exactly Which Odd Dimensions Are Covered}\label{sec:coverage}
+Throughout this section $n = 2m + 1$ with $m \ge 3$, $N = 2^n$, $q = q(m) = \lfloor 2^{m-2}\sqrt2 \rfloor$, $B = B_{\mathrm{bal}}(n) = 4(q+1)$, and $b_j = q(j) \bmod 2$, so that $q(j+1) = 2q(j) + b_{j+1}$. Put $x = 2^{m-2}\sqrt2 = \sqrt N / 4$; then $q = \lfloor x \rfloor$ ends in the bit $b_m$, and the binary digits of the fractional part $\{x\}$ are $b_{m+1}, b_{m+2}, \dots$. We say that $n$ is \emph{covered} if Theorem~\ref{thm:tierA} or Theorem~\ref{thm:tierB} applies with some admissible peak, so that no balanced function on $n$ variables attains $\mathrm{parsevalBalNL}(m)$.
+
+\subsection{The two energy inequalities in normalised form}
+Write $s = 2^k$ for the valuation parameter of Theorem~\ref{thm:tierA}. Expanding~\eqref{eq:tierA-bal}, with $2^{n-(k-1)} = 2N/s$, and dividing by $N$ gives the equivalent form
+\begin{equation}\label{eq:A-norm}
+  (B-2)^2 + 2s - 4 - \frac{(B-s)^2}{N} \;<\; N .
+\end{equation}
+Likewise, with $s = 2^r$ and $B = B' + 4$, the Tier~B inequality~\eqref{eq:tierB} on $n = 2m+1$ variables (Theorem~\ref{thm:tierB} with its $m$ replaced by $2m$) is equivalent to
+\begin{equation}\label{eq:B-norm}
+  (B-3)^2 + s + 7 - \frac{(B'-s)^2}{N} \;<\; N .
+\end{equation}
+The unconstrained inequality~\eqref{eq:tierA-unc} is equivalent to $(B-2)^2 + 2s - 4 < N$.
+
+\subsection{Exact criteria}
+\begin{theorem}[Tier~A criterion]\label{thm:A-exact}
+At the balanced peak $B = B_{\mathrm{bal}}(n)$ with $k = v_2(B)$, inequality~\eqref{eq:tierA-bal} holds if and only if $(B-2)^2 < N$, if and only if $b_{m+1} = 1$.
+\end{theorem}
+
+\begin{proof}
+Since $B = 4(q+1) < \sqrt N + 4$ and $s \ge 4$, we have $0 \le B - s < \sqrt N$, so $0 \le (B-s)^2/N < 1$. Write $B = s u$ with $u$ odd. Then $(B-2)^2 = s^2u^2 - 4su + 4 \equiv 4 \pmod{4s}$, and $4s \mid N$ because $k + 2 \le n$. Hence $D = N - (B-2)^2 \equiv -4 \pmod{4s}$, and $D \ne 0$ because $N$ is not a square. If $D < 0$, then~\eqref{eq:A-norm} fails, because $2s - 4 - (B-s)^2/N > -1$. If $D > 0$, then $D \ge 4s - 4 > 2s - 4$ and~\eqref{eq:A-norm} holds. Finally, $(B-2)^2 < N$ means $4q + 2 < 4x$, that is, $\{x\} > \tfrac12$, which is $b_{m+1} = 1$. Equivalently $q(m+1) = 2q(m)+1$, which is the odd branch of \code{sqrtStep}.
+\end{proof}
+
+\begin{theorem}[Tier~B criterion]\label{thm:B-exact}
+Theorem~\ref{thm:tierB} applies at $B = B_{\mathrm{bal}}(n)$ if and only if $b_m = 0$ and $(B-3)^2 < N$, if and only if $b_m = 0$ and $(b_{m+1}, b_{m+2}) \ne (0,0)$.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{thm:tierB} needs $B' = B - 4 = 4q$ to be divisible by $8$, that is, $q$ even, which is $b_m = 0$. Then $s = 2^r \ge 8$. Write $B' = s u$ with $u$ odd. Then $(B-3)^2 = (B'+1)^2 \equiv 1 \pmod{2s}$, so $D' = N - (B-3)^2 \equiv -1 \pmod{2s}$. Again $0 \le (B'-s)^2/N < 1$. If $D' < 0$, inequality~\eqref{eq:B-norm} fails. If $D' > 0$, then $D' \ge 2s - 1 \ge s + 7$, with equality only when $s = 8$ and $D' = 15$. That case is impossible: $N = 2^n \equiv 2 \pmod 3$ for odd $n$, while $(B-3)^2 + 15 \equiv 0$ or $1 \pmod 3$. So for $D' > 0$ we get $D' > s + 7$, and~\eqref{eq:B-norm} holds. Finally, $(B-3)^2 < N$ means $4q + 1 < 4x$, that is, $\{x\} > \tfrac14$. Since $\{x\}$ is irrational, this holds exactly when $b_{m+1} = 1$ or $b_{m+2} = 1$.
+\end{proof}
+
+\begin{theorem}[No larger peak helps; the cascades gain at most $2$]\label{thm:limit}
+Let $n \ge 7$ be odd. For every integer $B \ge B_{\mathrm{bal}}(n) + 4$, neither~\eqref{eq:tierA-bal} (for any admissible $k$) nor~\eqref{eq:tierB} (for any admissible $r$) holds. Consequently:
+\begin{enumerate}[nosep]
+  \item $n$ is covered if and only if one of the two theorems applies at $B = B_{\mathrm{bal}}(n)$;
+  \item Theorems~\ref{thm:tierA} and~\ref{thm:tierB} never prove $\nlbal(n) \le \mathrm{parsevalBalNL}(m) - 4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Here $B > \sqrt N + 4$. In~\eqref{eq:A-norm} we have $s \ge 4$ and $(B-s)^2 \le B^2$, so the left side is at least $g(B) = (B-2)^2 + 4 - B^2/N$. The function $g$ is increasing for $B \ge 3$, and
 \[
-  b_{m+1} = 1 \quad\text{(Tier A)} \qquad\text{or}\qquad (b_m, b_{m+1}, b_{m+2}) = (0, 0, 1) \quad\text{(Tier B only)},
+  g(\sqrt N + 4) = N + 4\sqrt N + 8 - \bigl(1 + 4/\sqrt N\bigr)^2 > N .
 \]
-where $b_j$ is the $j$-th bit of $\sqrt{2}$ in the indexing above ($q(j) = \lfloor 2^{j-2}\sqrt{2} \rfloor$ ends in $b_j$). In particular the covered odd $n \le 41$ are exactly the eleven of Table~\ref{tab:corollaries}, and the uncovered ones are $11, 15, 19, 21, 23, 25, 31$. No dimension in this range gains more than $2$: no larger admissible peak satisfies either inequality.
+In~\eqref{eq:B-norm} we have $s \ge 8$, so the left side is at least $h(B) = (B-3)^2 + 15 - B^2/N$, which is increasing, and $h(\sqrt N + 4) = N + 2\sqrt N + 16 - (1 + 4/\sqrt N)^2 > N$. For~(1), a peak usable at the ceiling $d = \mathrm{parsevalBalNL}(m)$ must satisfy $B \ge 2^n - 2d = B_{\mathrm{bal}}$. Admissible peaks are multiples of $4$: in Theorem~\ref{thm:tierA} because $B = 2^k(2q+1)$ with $k \ge 2$, and in Theorem~\ref{thm:tierB} because $B = B' + 4$ with $8 \mid B'$. So every admissible peak other than $B_{\mathrm{bal}}$ is at least $B_{\mathrm{bal}} + 4$. For~(2), proving $\nlbal(n) \le \mathrm{parsevalBalNL}(m) - 4$ means excluding nonlinearity $\mathrm{parsevalBalNL}(m) - 2$, which needs a peak at least $B_{\mathrm{bal}} + 4$.
+\end{proof}
+
+Combining Theorems~\ref{thm:A-exact}--\ref{thm:limit}:
+
+\begin{corollary}[Exact digit characterisation]\label{cor:digits}
+For every $m \ge 3$, the odd dimension $n = 2m + 1$ is covered if and only if
+\[
+  b_{m+1} = 1 \qquad\text{or}\qquad (b_m, b_{m+1}, b_{m+2}) = (0, 0, 1).
+\]
+By pattern of $(b_m, b_{m+1}, b_{m+2})$:
 
 \begin{center}
 \small
-\begin{tabular}{@{}rrr@{}}
+\begin{tabular}{@{}cccccccc@{}}
 \toprule
-Odd $n$ up to & Covered & Share \\
+$000$ & $001$ & $010$ & $011$ & $100$ & $101$ & $110$ & $111$ \\
 \midrule
-$201$ & $68 / 98$ & $69.4\%$ \\
-$1{,}001$ & $319 / 498$ & $64.1\%$ \\
-$2{,}001$ & $625 / 998$ & $62.6\%$ \\
-$8{,}001$ & $2{,}486 / 3{,}998$ & $62.2\%$ \\
+gap & B & A & A & gap & gap & A & A \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{corollary}
+
+This turns the computational observation of version~2 into a theorem. The exact-arithmetic script \code{analysis/v3\_checks.py} confirms Theorems~\ref{thm:A-exact}--\ref{thm:limit} and Corollary~\ref{cor:digits} directly against the inequalities for every odd $n$ with $7 \le n \le 20{,}001$. In particular, the covered odd $n \le 41$ are exactly the eleven of Table~\ref{tab:corollaries}, and $11, 15, 19, 21, 23, 25, 31$ are not covered.
+
+\subsection{Spectral rigidity in every covered dimension}
+\begin{lemma}[Linear twist]\label{lem:twist}
+For every $n$ and every threshold $d$, no balanced Boolean function on $n$ variables has $\nl \ge d$ if and only if every Boolean function on $n$ variables with $\nl \ge d$ has a zero-free Walsh spectrum.
+\end{lemma}
+
+\begin{proof}
+If $W_F(a_0) = 0$, then $G = F \oplus \langle a_0, \cdot \rangle$ has $W_G(a) = W_F(a \oplus a_0)$. So $W_G(0) = 0$, which means $G$ is balanced, and $\nl(G) = \nl(F)$. Conversely, a balanced function has $W(0) = 0$.
+\end{proof}
+
+\begin{corollary}\label{cor:rigid}
+Let $n = 2m + 1 \ge 7$ be covered, and let $F$ be any Boolean function on $n$ variables with $\nl(F) \ge \mathrm{parsevalBalNL}(m)$. Then $W_F(a) \ne 0$ for all $a$. If $b_{m+1} = 1$ (Tier~A), then moreover
+\[
+  W_F(a) \;\equiv\; 2^k \pmod{2^{k+1}} \quad \text{for all } a, \qquad k = v_2(B_{\mathrm{bal}}) = 2 + v_2\bigl(q(m)+1\bigr).
+\]
+\end{corollary}
+
+\begin{proof}
+The first claim follows from Lemma~\ref{lem:twist} and Corollary~\ref{cor:digits}. For the second, the condition $\nl(F) \ge \mathrm{parsevalBalNL}(m)$ means $|W_F| \le B_{\mathrm{bal}}$. By Theorem~\ref{thm:A-exact} we have $D = N - (B-2)^2 > 0$, hence $D \ge 4s - 4 > 2s - 4$. This is the hypothesis~\eqref{eq:tierA-unc} of Theorem~\ref{thm:unconstrained}, together with $(B-2)^2 < N$.
+\end{proof}
+
+Theorem~4.2 of version~2 is the special case $k = 2$, at the $0 \to 1$ transitions $b_m = 0$, $b_{m+1} = 1$. Among Tier~A dimensions with $n \le 20{,}001$, the valuation $k$ ranges over $2, \dots, 16$, with frequencies close to $2^{-(k-1)}$.
+
+\subsection{How many dimensions are covered}
+Let $C(X)$ be the number of covered odd $n$ with $7 \le n \le X$.
+
+\begin{theorem}[Quantitative coverage]\label{thm:count}
+For every odd $X \ge 7$,
+\[
+  C(X) \;\ge\; \frac{\sqrt{4X - 19} - 3}{2}, \qquad\text{so}\qquad \liminf_{X \to \infty} \frac{C(X)}{\sqrt X} \;\ge\; 1 .
+\]
+\end{theorem}
+
+\begin{proof}
+By Corollary~\ref{cor:digits}, $C(X)$ is at least the number of $j$ with $4 \le j \le J = (X+1)/2$ and $b_j = 1$. Since $q(2) = 1$ and $q(3) = 2$, this number is $h - 1$, where $h$ is the number of $1$-bits of $q(J)$.
+
+Put $Q = q(J) = \lfloor 2^{J-2}\sqrt2 \rfloor$. From $2^{J-2}\sqrt2 - 1 < Q$ we get $0 < 2^{2J-3} - Q^2 < 2^{J-1}\sqrt2 < 2^J$. Hence $Q^2 = (2^{2J-3} - 2^J) + e$ with $0 < e < 2^J$. The first term has $1$-bits exactly in positions $J, \dots, 2J - 4$, and adding $e < 2^J$ does not touch them, so $Q^2$ has at least $J - 3$ one-bits.
+
+On the other hand, if $Q = \sum_{i=1}^h 2^{a_i}$, then $Q^2 = \sum_i 2^{2a_i} + \sum_{i<i'} 2^{a_i + a_{i'} + 1}$ is a sum of $h(h+1)/2$ powers of two. The number of $1$-bits is subadditive, so $h(h+1)/2 \ge J - 3$. Solving gives $h \ge (\sqrt{8J - 23} - 1)/2$, and $8J - 23 = 4X - 19$.
+\end{proof}
+
+This adapts the argument of~\cite{BBCP2004} for the number of $1$-bits of $\sqrt2$. The bound is far from the truth: $C(8001) = 2{,}486$ and $C(20{,}001) = 6{,}249$, against lower bounds $87$ and $139$. Empirically, the covered share stays near $\tfrac58$:
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Odd $n$ up to & Covered & Share & Theorem~\ref{thm:count} bound \\
+\midrule
+$41$ & $11 / 18$ & $61.1\%$ & $4$ \\
+$201$ & $68 / 98$ & $69.4\%$ & $12$ \\
+$1{,}001$ & $319 / 498$ & $64.1\%$ & $30$ \\
+$8{,}001$ & $2{,}486 / 3{,}998$ & $62.2\%$ & $87$ \\
+$20{,}001$ & $6{,}249 / 9{,}998$ & $62.5\%$ & $139$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-If the binary digits of $\sqrt{2}$ behave like independent fair bits, the covered share tends to $\tfrac12 + \tfrac18 = \tfrac58$, in line with the table. Proving this would require base-$2$ normality of $\sqrt{2}$, which is open; the best known unconditional results only bound the number of $1$-bits among the first $N$ digits from below by about $\sqrt{N}$~\cite{BBCP2004}. So ``infinitely many'' is essentially the strongest unconditional statement this method can give. The digit criterion above is a computational observation and is not part of the Lean formalization; the scripts \code{analysis/coverage.py} and \code{analysis/criterion.py} in the repository reproduce it in under a minute.
+By Corollary~\ref{cor:digits}, the covered share tends to $\tfrac12 + \tfrac18 = \tfrac58$ if the digit $1$ and the block $001$ occur among the binary digits of $\sqrt2$ with their expected frequencies $\tfrac12$ and $\tfrac18$. That follows from base-$2$ normality of $\sqrt2$, which is open. Unconditional results on the digits of $\sqrt2$ are much weaker than normality. Theorem~\ref{thm:count} turns the classical $\sqrt{X}$-order lower bound for the number of $1$-bits~\cite{BBCP2004} into a statement about coverage. Any improvement on that digit bound would improve Theorem~\ref{thm:count} at once.
+
+\begin{remark}
+Theorems~\ref{thm:A-exact} and~\ref{thm:B-exact} show that the two cascades are equivalent to the quadratic conditions $(B-2)^2 < N$ and $(B-3)^2 < N$. These say that the balanced peak exceeds $\sqrt N$ by more than $2$ (respectively $3$). Theorem~\ref{thm:limit} shows that they can never reach a second level. An obstruction that removes more than $2$ from the ceiling, or covers the gap patterns $000$, $100$ and $101$, must use information beyond the $2$-adic Reed--Muller cascade and a single hyperplane descent.
+\end{remark}
 
 \section{Kernel-Verified Corollaries and Lean~4.15.0 Audit}
-All results in this paper are formalized and machine-checked in the single standalone file \code{GeneralOddParseval.lean} ($2{,}423$ lines, zero Mathlib, zero external imports, zero \code{sorry}, zero \code{native\_decide}, zero \code{set\_option}). Table~\ref{tab:corollaries} lists the eleven concrete odd-dimension balanced Parseval exclusions verified directly in the Lean~4.15.0 kernel.
+All results of Sections 2--5 except the counting bound of Theorem~\ref{thm:count} are formalized and machine-checked in the single standalone file \code{GeneralOddParseval.lean} ($3{,}127$ lines, zero Mathlib, zero external imports, zero \code{sorry}, zero \code{native\_decide}, zero \code{set\_option}). Table~\ref{tab:corollaries} lists the eleven concrete odd-dimension balanced Parseval exclusions verified directly in the Lean~4.15.0 kernel, and Table~\ref{tab:v3lean} maps the results of Section~5 to their Lean names. The digit $b_j$ appears in Lean as \code{sqrtStep j \% 2}. Theorem~\ref{thm:count} is proved on paper only; the exact checks behind it (all odd $n \le 20{,}001$) are in \code{v3\_checks.py}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+Result & Lean theorem \\
+\midrule
+Theorem~\ref{thm:A-exact} & \code{tierA\_exact\_criterion} \\
+Theorem~\ref{thm:B-exact} & \code{tierB\_exact\_criterion} \\
+Theorem~\ref{thm:limit} & \code{cascade\_gain\_at\_most\_two} \\
+Corollary~\ref{cor:digits} & \code{exact\_coverage}, \code{digit\_criterion\_beats\_balanced\_parseval} \\
+Lemma~\ref{lem:twist}, Corollary~\ref{cor:rigid} & \code{covered\_dimension\_zero\_free}, \code{tierA\_dimension\_residue} \\
+\bottomrule
+\end{tabular}
+\caption{The results of Section~5 in \texttt{GeneralOddParseval.lean}.}
+\label{tab:v3lean}
+\end{table}
 
 \begin{table}[h]
 \centering
@@ -237,7 +366,7 @@ $n$ & Excluded $\mathrm{parsevalBalNL}$ & Proved $\nlbal(n) \le$ & Peak $B$ & Me
 \label{tab:corollaries}
 \end{table}
 
-To reproduce the entire verification independently with Lean~4.15.0 installed, run \code{./verify.sh} (or simply \code{lean GeneralOddParseval.lean}). All $17$ audited theorems depend strictly on standard Lean~4 core axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), with zero custom axioms and zero unchecked reductions. The package also includes \code{ChallengeDefs.lean}, \code{Challenge.lean} and \code{Solution.lean}: the first two state all $17$ theorems over elementary definitions, and a comparator check confirms that \code{Solution.lean} proves exactly those statements.
+To reproduce the entire verification independently with Lean~4.15.0 installed, run \code{./verify.sh} (or simply \code{lean GeneralOddParseval.lean}). All $24$ audited theorems depend strictly on standard Lean~4 core axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), with zero custom axioms and zero unchecked reductions. The package also includes \code{ChallengeDefs.lean}, \code{Challenge.lean} and \code{Solution.lean}: the first two state all $24$ theorems over elementary definitions, and a comparator check confirms that \code{Solution.lean} proves exactly those statements.
 
 \begin{thebibliography}{9}
 \bibitem{Carlet2021} C.~Carlet, \emph{Boolean Functions for Cryptography and Coding Theory}, Cambridge University Press, 2021.

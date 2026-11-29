@@ -36,7 +36,7 @@ echo "== 5. Comparator: Solution proves exactly the statements in Challenge"
 LEAN_PATH="$build" lean/check_comparator.sh > "$build/cmp.out" 2>&1 || { cat "$build/cmp.out"; fail "comparator check failed"; }
 cat "$build/cmp.out"
 
-echo "== 6. Axioms of the 17 theorems in the proof file"
+echo "== 6. Axioms of the 24 theorems in the proof file"
 cat > "$build/Check.lean" <<'LEAN'
 import GeneralOddParseval
 #print axioms GeneralOddParseval.unconstrained_exact_residue
@@ -56,6 +56,13 @@ import GeneralOddParseval
 #print axioms GeneralOddParseval.no_balanced_37var_nl68719291372
 #print axioms GeneralOddParseval.no_balanced_39var_nl274877536216
 #print axioms GeneralOddParseval.no_balanced_41var_nl1099510886320
+#print axioms GeneralOddParseval.tierA_exact_criterion
+#print axioms GeneralOddParseval.tierB_exact_criterion
+#print axioms GeneralOddParseval.cascade_gain_at_most_two
+#print axioms GeneralOddParseval.exact_coverage
+#print axioms GeneralOddParseval.digit_criterion_beats_balanced_parseval
+#print axioms GeneralOddParseval.covered_dimension_zero_free
+#print axioms GeneralOddParseval.tierA_dimension_residue
 LEAN
 LEAN_PATH="$build" lean "$build/Check.lean" > "$build/check.out" 2>&1 || { cat "$build/check.out"; fail "axiom check failed"; }
 cat "$build/check.out"
@@ -65,9 +72,9 @@ txt = re.sub(r'\s+', ' ', open(sys.argv[1]).read())
 found = re.findall(r"depends on axioms: \[([^\]]*)\]", txt)
 ok = {"propext", "Classical.choice", "Quot.sound"}
 bad = [f for f in found if not set(a.strip() for a in f.split(",")) <= ok]
-if len(found) != 17 or bad:
-    sys.exit(f"FAIL: expected 17 theorems within [propext, Classical.choice, Quot.sound]; got {len(found)}, bad={bad}")
-print("PASS: all 17 theorems use only propext, Classical.choice, Quot.sound.")
+if len(found) != 24 or bad:
+    sys.exit(f"FAIL: expected 24 theorems within [propext, Classical.choice, Quot.sound]; got {len(found)}, bad={bad}")
+print("PASS: all 24 theorems use only propext, Classical.choice, Quot.sound.")
 PY
 
 echo "== ALL CHECKS PASSED"

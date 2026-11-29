@@ -109,10 +109,13 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
     </tbody>
   </table>
   </div>
-  <p>Which odd n are covered depends on the binary digits of √2. Checking every odd n up to 8001,
-  the theorems cover 62% of them, and a simple digit rule predicts exactly which ones. If the digits
-  of √2 behave randomly the share tends to 5/8; proving that would need the normality of √2, which
-  is an open problem. See Section 5 of the paper and the <code>analysis/</code> folder.</p>
+  <p>Which odd n are covered depends on the binary digits of √2, and version 3 proves exactly how:
+  writing b<sub>j</sub> for the last bit of ⌊2<sup>j−2</sup>√2⌋, dimension n = 2m + 1 is covered if and only if
+  b<sub>m+1</sub> = 1 or (b<sub>m</sub>, b<sub>m+1</sub>, b<sub>m+2</sub>) = (0, 0, 1), and no dimension gains more
+  than 2. In every covered dimension, functions reaching the ceiling have zero-free Walsh spectra. These results
+  are checked in Lean. About 62% of odd n up to 20,001 are covered; if the digits of √2 behave randomly the
+  share tends to 5/8, but proving that would need the normality of √2, which is an open problem.
+  See Section 5 of the paper and the <code>analysis/</code> folder.</p>
 </section>
 
 <section>

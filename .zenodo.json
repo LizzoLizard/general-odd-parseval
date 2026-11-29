@@ -2,7 +2,7 @@
   "title": "Unconditional Infinite Families of Odd Dimensions Beating the Balanced Parseval Bound and Forcing Zero-Free Walsh Spectra (paper and Lean 4 proof)",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "description": "For infinitely many odd n = 2m + 1, no balanced Boolean function on n variables reaches the balanced Parseval nonlinearity ceiling 2^(2m) − 2(⌊2^(m−2)√2⌋ + 1), and for infinitely many odd n every Boolean function (balanced or not) reaching that ceiling has W_F(a) ≡ 4 (mod 8) for all a, so its Walsh spectrum has no zeros. Both follow from general 2-adic Reed–Muller cascade theorems (Tier A and Tier B), which also give explicit bounds for n = 7, 9, 13, 17, 27, 29, 33, 35, 37, 39 and 41. The cases n = 7 (Mykkeltveit, 1980) and n = 9 (covering radius of RM(1,9), arXiv:2610.17871; superseded by nl_bal(9) = 240, doi:10.5281/zenodo.24447815) were already known and are reproved here. Version 2 adds a section on which odd dimensions are covered: for every odd n up to 8001, coverage is decided by a simple rule on the binary digits of √2 (about 62% of odd n; 5/8 if those digits behave randomly). Contains the paper and a complete Lean 4 proof (no Mathlib, no sorry, standard axioms only) with a comparator-checked Challenge/Solution pair. The paper is licensed CC BY 4.0; the code is MIT.",
+  "description": "For infinitely many odd n = 2m + 1, no balanced Boolean function on n variables reaches the balanced Parseval nonlinearity ceiling 2^(2m) − 2(⌊2^(m−2)√2⌋ + 1), and for infinitely many odd n every Boolean function (balanced or not) reaching that ceiling has W_F(a) ≡ 4 (mod 8) for all a, so its Walsh spectrum has no zeros. Both follow from general 2-adic Reed–Muller cascade theorems (Tier A and Tier B), which also give explicit bounds for n = 7, 9, 13, 17, 27, 29, 33, 35, 37, 39 and 41. The cases n = 7 (Mykkeltveit, 1980) and n = 9 (covering radius of RM(1,9), arXiv:2610.17871; superseded by nl_bal(9) = 240, doi:10.5281/zenodo.24447815) were already known and are reproved here. Version 3 proves exactly which odd dimensions the two theorems cover: writing b_j for the last binary digit of ⌊2^(j−2)√2⌋, the balanced Parseval ceiling in dimension n = 2m + 1 ≥ 7 is excluded if and only if b_(m+1) = 1 (Tier A) or (b_m, b_(m+1), b_(m+2)) = (0, 0, 1) (Tier B), and no larger peak ever helps, so neither theorem improves the ceiling by more than 2. At least (√(4X − 19) − 3)/2 odd n ≤ X are covered. In every covered dimension every Boolean function reaching the ceiling has a zero-free Walsh spectrum, and in Tier A dimensions W_F(a) ≡ 2^k (mod 2^(k+1)). All of this except the counting bound is formalized in Lean (24 audited theorems). Contains the paper and a complete Lean 4 proof (no Mathlib, no sorry, standard axioms only) with a comparator-checked Challenge/Solution pair. The paper is licensed CC BY 4.0; the code is MIT.",
   "creators": [
     {
       "name": "Shittu, Daniel Ayomide",
@@ -38,5 +38,5 @@
       "scheme": "url"
     }
   ],
-  "version": "v2.0.0"
+  "version": "v3.0.0"
 }
