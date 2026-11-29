@@ -81,6 +81,15 @@ status:
       axioms: ["propext", "Quot.sound", "Classical.choice"]
       comparator_config: "lean/config.json"
 
+automation:
+  methods:
+    - method: "agent"
+      tool_setup: "Interactive AI-assisted sessions directed by the author; Lean 4.15.0 with no Mathlib."
+  notes: >-
+    The author did the reasoning; AI assistants helped with the formalization, contributed ideas,
+    and wrote the Challenge/Solution bridge and checking scripts. See the Acknowledgements in
+    README.md.
+
 fidelity:
   divergences: >-
     None. Definitions are elementary (Fin n -> Bool vectors, Hamming distance to affine functions,
