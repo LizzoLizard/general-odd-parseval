@@ -4,10 +4,13 @@
 ![Lean 4.15.0](https://img.shields.io/badge/Lean-4.15.0-blue)
 ![no sorry](https://img.shields.io/badge/sorry-0-brightgreen)
 [![License: MIT](https://img.shields.io/badge/code-MIT-green)](LICENSE)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24656330-blue)](https://doi.org/10.5281/zenodo.24656330)
+[![Paper: CC BY 4.0](https://img.shields.io/badge/paper-CC%20BY%204.0-lightgrey)](paper/LICENSE)
 
 Project page: https://lizzolizard.github.io/general-odd-parseval/
 
-**Author:** Daniel Ayomide Shittu (`ologicstudy@gmail.com`)  
+**Author:** Daniel Ayomide Shittu, Rowan University (`ologicstudy@gmail.com`)  
+**Archive:** https://doi.org/10.5281/zenodo.24656330  
 **Formal verification:** standalone Lean 4.15.0, no Mathlib, no imports in the proof file, no `sorry`,
 no `native_decide`, no `set_option`, no custom axioms.
 
@@ -15,7 +18,7 @@ no `native_decide`, no `set_option`, no custom axioms.
 
 | Path | What it is |
 |---|---|
-| `paper/paper.tex`, `paper/paper.pdf` | The preprint. |
+| `paper/paper.tex`, `paper/paper.pdf` | The preprint (CC BY 4.0, see `paper/LICENSE`). |
 | `lean/GeneralOddParseval.lean` | The proof (2,423 lines, 17 public theorems). |
 | `lean/ChallengeDefs.lean` | The definitions used in the statements: Boolean vectors, Hamming distance, affine functions, balanced, nonlinearity, Walsh transform, `sqrtStep`, the balanced Parseval ceiling. No imports. |
 | `lean/Challenge.lean` | The 17 statements, each with `sorry`. Together with `ChallengeDefs.lean` this is everything a reader has to trust. |
@@ -95,4 +98,16 @@ ideas, while I did the reasoning. Claude Opus 5.5 (Anthropic) created `Challenge
 
 ## License
 
-Code (Lean files and scripts): MIT, see `LICENSE`.
+Paper (`paper/`): CC BY 4.0, see `paper/LICENSE`. Code (Lean files and scripts): MIT, see `LICENSE`.
+
+## Citation
+
+```bibtex
+@misc{shittu2026oddparseval,
+  author = {Shittu, Daniel Ayomide},
+  title  = {Unconditional Infinite Families of Odd Dimensions Beating the Balanced {P}arseval Bound and Forcing Zero-Free {W}alsh Spectra},
+  year   = {2026},
+  doi    = {10.5281/zenodo.24656330},
+  note   = {Preprint. Paper and Lean 4 proof}
+}
+```

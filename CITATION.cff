@@ -7,7 +7,8 @@ authors:
     affiliation: "Rowan University"
 type: software
 date-released: 2026-11-29
-version: "v2.0.0"
+doi: "10.5281/zenodo.24656330"
+version: "v1.0.0"
 license: MIT
 keywords:
   - Boolean functions
@@ -24,3 +25,13 @@ abstract: >-
   For infinitely many odd n = 2m + 1, no balanced Boolean function on n variables reaches the
   balanced Parseval nonlinearity ceiling, and for infinitely many odd n every function reaching
   that ceiling has a zero-free Walsh spectrum (W_F(a) = 4 mod 8). Paper and complete Lean 4 proof.
+preferred-citation:
+  type: article
+  title: "Unconditional Infinite Families of Odd Dimensions Beating the Balanced Parseval Bound and Forcing Zero-Free Walsh Spectra"
+  authors:
+    - family-names: "Shittu"
+      given-names: "Daniel Ayomide"
+      affiliation: "Rowan University"
+  year: 2026
+  doi: "10.5281/zenodo.24656330"
+  notes: "Preprint"
