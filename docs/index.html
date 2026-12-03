@@ -3,31 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Odd Dimensions Beating the Balanced Parseval Bound | Lean 4 proof</title>
-<meta name="description" content="For infinitely many odd n, no balanced Boolean function on n variables reaches the balanced Parseval nonlinearity ceiling, and for infinitely many odd n every function reaching it has a zero-free Walsh spectrum. Paper and complete Lean 4 proof (no Mathlib, no sorry) by Daniel Ayomide Shittu.">
+<title>The Balanced Parseval Bound and Zero-Free Walsh Spectra in Odd Dimensions</title>
+<meta name="description" content="For infinitely many odd n, no balanced Boolean function on n variables reaches the balanced Parseval nonlinearity ceiling, and for infinitely many odd n every function reaching it has a zero-free Walsh spectrum. Preprint and Lean 4 companion by Daniel Ayomide Shittu.">
 <link rel="canonical" href="https://lizzolizard.github.io/general-odd-parseval/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Unconditional infinite families of odd dimensions beating the balanced Parseval bound and forcing zero-free Walsh spectra">
-<meta property="og:description" content="Two infinite families of odd dimensions where balanced Boolean functions cannot reach the Parseval nonlinearity ceiling, plus 2-adic Reed–Muller cascade theorems. Fully checked in Lean 4.">
+<meta property="og:title" content="The Balanced Parseval Bound and Zero-Free Walsh Spectra in Odd Dimensions">
+<meta property="og:description" content="Reed–Muller minimum weight gives two tests for excluding the balanced Parseval bound. Binary digits of √2 determine exactly when they apply.">
 <meta property="og:url" content="https://lizzolizard.github.io/general-odd-parseval/">
 <meta name="twitter:card" content="summary">
-<meta name="citation_title" content="Unconditional infinite families of odd dimensions beating the balanced Parseval bound and forcing zero-free Walsh spectra">
+<meta name="citation_title" content="The Balanced Parseval Bound and Zero-Free Walsh Spectra in Odd Dimensions">
 <meta name="citation_author" content="Shittu, Daniel Ayomide">
 <meta name="citation_author_institution" content="Rowan University">
-<meta name="citation_publication_date" content="2026/11/29">
-<meta name="citation_doi" content="10.5281/zenodo.24656329">
+<meta name="citation_publication_date" content="2026/12/03">
+<meta name="citation_doi" content="10.5281/zenodo.24772680">
 <meta name="citation_pdf_url" content="https://lizzolizard.github.io/general-odd-parseval/paper.pdf">
 <meta name="citation_keywords" content="balanced Boolean functions; nonlinearity; Walsh-Hadamard transform; Reed-Muller codes; Parseval bound; cryptography; Lean 4; formal verification">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ScholarlyArticle",
- "headline":"Unconditional infinite families of odd dimensions beating the balanced Parseval bound and forcing zero-free Walsh spectra",
+ "headline":"The Balanced Parseval Bound and Zero-Free Walsh Spectra in Odd Dimensions",
  "author":{"@type":"Person","name":"Daniel Ayomide Shittu","affiliation":{"@type":"Organization","name":"Rowan University"}},
- "datePublished":"2026-11-29",
- "identifier":{"@type":"PropertyValue","propertyID":"DOI","value":"10.5281/zenodo.24656329"},
+ "datePublished":"2026-12-03",
+ "version":"3.1.0",
+ "identifier":{"@type":"PropertyValue","propertyID":"DOI","value":"10.5281/zenodo.24772680"},
  "url":"https://lizzolizard.github.io/general-odd-parseval/",
- "sameAs":["https://doi.org/10.5281/zenodo.24656329","https://github.com/LizzoLizard/general-odd-parseval"],
+ "sameAs":["https://doi.org/10.5281/zenodo.24772680","https://github.com/LizzoLizard/general-odd-parseval/releases/tag/v3.1.0"],
  "license":"https://creativecommons.org/licenses/by/4.0/",
- "description":"For infinitely many odd n = 2m + 1, no balanced Boolean function on n variables reaches the balanced Parseval nonlinearity ceiling, and for infinitely many odd n every function reaching that ceiling has a zero-free Walsh spectrum. The proof is fully checked in Lean 4.",
+ "description":"For infinitely many odd n = 2m + 1, no balanced Boolean function on n variables reaches the balanced Parseval nonlinearity ceiling, and for infinitely many odd n every function reaching that ceiling has a zero-free Walsh spectrum. The spectral exclusions and digit criteria have a Lean 4 formalization.",
  "encoding":{"@type":"MediaObject","contentUrl":"https://lizzolizard.github.io/general-odd-parseval/paper.pdf","encodingFormat":"application/pdf"},
  "keywords":["balanced Boolean functions","nonlinearity","Walsh-Hadamard transform","Reed-Muller codes","Parseval bound","cryptography","Lean 4","formal verification"],
  "inLanguage":"en"}
@@ -66,13 +67,13 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
 <main>
 <header>
   <div class="eyebrow">Boolean functions · Lean 4 · 2026</div>
-  <h1>Unconditional infinite families of odd dimensions beating the balanced Parseval bound and forcing zero-free Walsh spectra</h1>
-  <p class="byline"><strong>Daniel Ayomide Shittu</strong> · Rowan University · Preprint, November 2026</p>
-  <p class="small">DOI: <a href="https://doi.org/10.5281/zenodo.24656329">10.5281/zenodo.24656329</a></p>
+  <h1>The Balanced Parseval Bound and Zero-Free Walsh Spectra in Odd Dimensions</h1>
+  <p class="byline"><strong>Daniel Ayomide Shittu</strong> · Rowan University · Preprint v3.1.0, December 2026</p>
+  <p class="small">DOI <a href="https://doi.org/10.5281/zenodo.24772680">10.5281/zenodo.24772680</a></p>
   <nav class="links" aria-label="Paper and code">
     <a href="paper.pdf">Read the paper (PDF)</a>
-    <a href="https://github.com/LizzoLizard/general-odd-parseval">Lean proof on GitHub</a>
-    <a href="https://doi.org/10.5281/zenodo.24656329">Zenodo archive</a>
+    <a href="https://github.com/LizzoLizard/general-odd-parseval/releases/tag/v3.1.0">Source and Lean proof</a>
+    <a href="https://doi.org/10.5281/zenodo.24656329">All Zenodo versions</a>
   </nav>
 </header>
 
@@ -88,9 +89,9 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
   <p><strong>Theorem 2.</strong> For infinitely many odd n = 2m + 1, every Boolean function on n
   variables (balanced or not) with nonlinearity at least parsevalBalNL(m) has
   W<sub>F</sub>(a) ≡ 4 (mod 8) for every a, so its Walsh spectrum has no zeros.</p>
-  <p>Both follow from two general cascade theorems on the 2-adic structure of the Walsh spectrum
-  (Tier A, for any 2-adic valuation k ≥ 2 of the peak, and Tier B, a hyperplane descent for peaks
-  ≡ 4 mod 8). They also give eleven explicit cases:</p>
+  <p>The proof uses Reed–Muller minimum weight to bound the sum of Walsh squares. The full-spectrum
+  test applies to peaks with 2-adic valuation at least two. The hyperplane test uses extra divisibility
+  when the peak is congruent to four modulo eight. The two tests give eleven explicit cases.</p>
   <div class="scroll">
   <table>
     <thead><tr><th>n</th><th>Excluded ceiling</th><th>Proved nl<sub>bal</sub>(n) ≤</th><th>Method</th><th>Status</th></tr></thead>
@@ -109,13 +110,12 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
     </tbody>
   </table>
   </div>
-  <p>Which odd n are covered depends on the binary digits of √2, and version 3 proves exactly how:
-  writing b<sub>j</sub> for the last bit of ⌊2<sup>j−2</sup>√2⌋, dimension n = 2m + 1 is covered if and only if
+  <p>The binary digits of √2 determine the reach of the two tests. With b<sub>j</sub> for the last bit of ⌊2<sup>j−2</sup>√2⌋, dimension n = 2m + 1 is covered if and only if
   b<sub>m+1</sub> = 1 or (b<sub>m</sub>, b<sub>m+1</sub>, b<sub>m+2</sub>) = (0, 0, 1), and no dimension gains more
   than 2. In every covered dimension, functions reaching the ceiling have zero-free Walsh spectra. These results
-  are checked in Lean. About 62% of odd n up to 20,001 are covered; if the digits of √2 behave randomly the
-  share tends to 5/8, but proving that would need the normality of √2, which is an open problem.
-  See Section 5 of the paper and the <code>analysis/</code> folder.</p>
+  are checked in Lean. Exact arithmetic gives 6,249 covered dimensions among the 9,998 odd dimensions
+  from 7 to 20,001. If the relevant binary blocks of √2 have their expected frequencies, the limiting
+  fraction is 5/8. See Sections 6 and 7 of the paper.</p>
 </section>
 
 <section>
@@ -132,11 +132,9 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
 
 <section>
   <h2>How it is checked</h2>
-  <p>Every step is checked by the Lean 4 proof assistant, in files that use only Lean's core (no
-  Mathlib), with no <code>sorry</code> and only the standard axioms <code>propext</code>,
-  <code>Classical.choice</code> and <code>Quot.sound</code>. A Challenge/Solution comparator check
-  confirms that the 17 proved statements are exactly the ones stated over elementary definitions,
-  for example:</p>
+  <p>The Lean 4 companion verifies the spectral exclusions and digit criteria. Appendix A
+  maps the results to the Lean declarations and identifies the counting argument and exact
+  computations in the paper. The comparator checks 24 proof statements and their axioms.</p>
 <pre><code>theorem infinitely_many_odd_beat_balanced_parseval (M : Nat) :
     ∃ m : Nat, M ≤ 2 * m + 1 ∧ 3 ≤ m ∧
       ¬ ∃ F : Vec (2 * m + 1) → Bool,
@@ -150,10 +148,10 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
   <h2>Cite</h2>
 <pre><code>@misc{shittu2026oddparseval,
   author = {Shittu, Daniel Ayomide},
-  title  = {Unconditional Infinite Families of Odd Dimensions Beating the Balanced {P}arseval Bound and Forcing Zero-Free {W}alsh Spectra},
+  title  = {The Balanced {P}arseval Bound and Zero-Free {W}alsh Spectra in Odd Dimensions},
   year   = {2026},
-  doi    = {10.5281/zenodo.24656329},
-  note   = {Preprint. Paper and Lean 4 proof}
+  doi    = {10.5281/zenodo.24772680},
+  note   = {Preprint, version 3.1.0. Paper and Lean 4 proof}
 }</code></pre>
   <p class="small">For n = 7 please also cite Mykkeltveit (1980); for n = 9, the RM(1,9) covering
   radius papers and the exact value nl<sub>bal</sub>(9) = 240.</p>

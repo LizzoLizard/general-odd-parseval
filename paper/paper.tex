@@ -1,379 +1,582 @@
 \documentclass[11pt]{article}
-
-\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in,top=0.9in,bottom=0.9in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{enumitem}
-\usepackage[hidelinks]{hyperref}
+\usepackage{array,booktabs,tabularx}
 \usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
 
 \newtheorem{theorem}{Theorem}[section]
-\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
-\theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
-\theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\nl}{\operatorname{nl}}
+\newcommand{\nlbal}{\operatorname{nl}_{\mathrm{bal}}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\val}{v_2}
+\newcommand{\E}{\mathcal E}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\tikzset{
+  proof diagram/.style={font=\small, line width=.55pt, >=Stealth},
+  proof panel/.style={draw=black!65, rounded corners=2pt, align=center},
+  proof arrow/.style={->, draw=black!75},
+}
 
-\newcommand{\F}{\mathbb{F}}
-\newcommand{\Z}{\mathbb{Z}}
-\newcommand{\N}{\mathbb{N}}
-\newcommand{\nl}{\mathrm{nl}}
-\newcommand{\nlbal}{\mathrm{nl}_{\mathrm{bal}}}
-\newcommand{\wt}{\mathrm{wt}}
-\DeclareRobustCommand{\code}[1]{{\ttfamily\small\renewcommand{\_}{\textunderscore\allowbreak}#1}}
-
-\title{Unconditional Infinite Families of Odd Dimensions Beating the Balanced Parseval Bound and Forcing Zero-Free Walsh Spectra:\\
-A Standalone Pure-Lean~4 Formalization}
-
-\author{Daniel Ayomide Shittu\thanks{Email: \texttt{ologicstudy@gmail.com}. Standalone Lean~4.15.0 formalization and one-command verification package archived with this preprint at \url{https://doi.org/10.5281/zenodo.24656329} and \url{https://github.com/LizzoLizard/general-odd-parseval}. This paper is licensed under CC~BY~4.0; the code is MIT.}\\
-Rowan University, Glassboro, NJ, USA}
-\date{Preprint, version~3, November 2026}
+\title{The Balanced Parseval Bound and Zero-Free Walsh Spectra in Odd Dimensions}
+\author{Daniel Ayomide Shittu\thanks{Email: \texttt{ologicstudy@gmail.com}.}\\
+Rowan University}
+\date{}
+\hypersetup{pdftitle={The Balanced Parseval Bound and Zero-Free Walsh Spectra in Odd Dimensions},
+  pdfauthor={Daniel Ayomide Shittu}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-For an odd integer $n = 2m + 1 \ge 5$, let $q(m) = \lfloor 2^{m-2}\sqrt{2} \rfloor$, so that the classical balanced Parseval Walsh peak is $B_{\mathrm{bal}}(n) = 4(q(m) + 1)$ and the corresponding balanced Parseval nonlinearity ceiling is
-\[
-  \mathrm{parsevalBalNL}(m) \;=\; 2^{2m} - 2(q(m) + 1).
-\]
-We develop a unified $2$-adic Reed--Muller Walsh-cascade framework and prove \textbf{two unconditional infinite-family theorems} for odd-variable Boolean functions using only elementary binary-transition irrationality of $\sqrt{2}$ (zero computational search, zero linear programming, zero case classification):
-\begin{enumerate}[nosep]
-  \item \textbf{Infinitely Many Odd Dimensions Strictly Beat Balanced Parseval} (\code{infinitely\_many\_odd\_beat\_balanced\_parseval}): for every $M \in \N$, there exists an odd dimension $n = 2m + 1 \ge M$ such that no balanced $n$-variable Boolean function achieves nonlinearity $\mathrm{parsevalBalNL}(m)$ (equivalently, $\nlbal(n) \le \mathrm{parsevalBalNL}(m) - 2$).
-  \item \textbf{Infinitely Many Odd Dimensions Force Completely Zero-Free Walsh Spectra Even for Unbalanced Functions} (\code{infinitely\_many\_odd\_unconstrained\_zero\_free}): for every $M \in \N$, there exists an odd dimension $n = 2m + 1 \ge M$ such that \emph{every} (even unbalanced) Boolean function $F : \F_2^n \to \F_2$ attaining $\nl(F) \ge \mathrm{parsevalBalNL}(m)$ must satisfy $W_F(a) \equiv 4 \pmod 8$ for all $a \in \F_2^n$, and in particular $W_F(a) \neq 0$ everywhere.
-\end{enumerate}
-Alongside the Tier-A $2$-adic Reed--Muller cascade (arbitrary $2$-adic valuation $k = v_2(B) \ge 2$), we prove a sharper \textbf{Tier-B Hyperplane $L$-Descent Master Theorem} (\code{balanced\_tierB\_no\_nl}) for peaks $B \equiv 4 \pmod 8$, exploiting an involutive linear hyperplane shear onto $L = v^\perp$ (where $v = \bigoplus_{F(x)=1} x$ is the support XOR) to recurse on $W_F|_L \equiv 0 \pmod 8$. As concrete corollaries, we machine-verify strict Parseval exclusions across eleven odd dimensions $n \in \{7, 9, 13, 17, 27, 29, 33, 35, 37, 39, 41\}$, including $n = 27$ ($\nlbal(27) \le 67{,}103{,}068$) and $n = 33$ ($\nlbal(33) \le 4{,}294{,}920{,}952$) via Tier-B descent and $n = 41$ ($\nlbal(41) \le 1{,}099{,}510{,}886{,}318$, valuation $k = 5$).
-
-Version~3 determines the reach of the two master theorems exactly. Writing $b_j = \lfloor 2^{j-2}\sqrt{2}\rfloor \bmod 2$, we prove that the two theorems exclude the balanced Parseval ceiling in dimension $n = 2m+1 \ge 7$ \emph{if and only if} $b_{m+1} = 1$ (Tier~A) or $(b_m, b_{m+1}, b_{m+2}) = (0,0,1)$ (Tier~B), and that no choice of a larger peak ever helps, so neither theorem can improve the ceiling by more than~$2$ in any odd dimension. Previously this criterion was a computational observation up to $n = 8001$. Adapting the binary-digit counting argument of Bailey, Borwein, Crandall and Pomerance, at least $\bigl(\sqrt{4X - 19} - 3\bigr)/2$ odd dimensions $7 \le n \le X$ are covered. In every covered dimension, every Boolean function attaining the ceiling has a zero-free Walsh spectrum, and in every Tier~A dimension its spectrum is $2$-adically rigid: $W_F(a) \equiv 2^k \pmod{2^{k+1}}$ with $k = v_2(B_{\mathrm{bal}})$.
-
-Every definition and theorem is formalized from first principles in a single standalone file \code{GeneralOddParseval.lean} ($3{,}127$ lines, $24$ audited public theorems) verified under \textbf{Lean~4.15.0} with \textbf{zero Mathlib}, \textbf{zero external imports}, \textbf{zero \code{sorry}}, \textbf{zero \code{native\_decide}}, \textbf{zero \code{set\_option}}, and strictly standard kernel axioms.
+Parseval's identity and divisibility by four give an upper bound on the nonlinearity of balanced Boolean functions in odd dimension. We prove that the bound can be decreased by two in infinitely many dimensions. In an infinite family of the same dimensions, every Boolean function whose nonlinearity is at least the original bound has all Walsh coefficients congruent to \(4\) modulo \(8\). The proof uses finite differences to place successive Walsh residues in Reed--Muller codes. The minimum weight of these codes converts a single exceptional coefficient into a deficit in the sum of Walsh squares. We apply this argument both to the full spectrum and to a hyperplane on which the coefficients are divisible by eight. Binary digits of \(\sqrt2\) determine exactly when the two tests apply. The spectral exclusions and digit criteria have a companion Lean~4 formalization.
 \end{abstract}
 
-\section{Introduction}
-Let $F : \F_2^n \to \F_2$ be an $n$-variable Boolean function. Its \emph{Walsh--Hadamard transform} is
-\[
-  W_F(a) \;=\; \sum_{x \in \F_2^n} (-1)^{F(x) \oplus a \cdot x}, \qquad a \in \F_2^n,
-\]
-and its \emph{nonlinearity} is $\nl(F) = 2^{n-1} - \frac{1}{2}\max_{a \in \F_2^n} |W_F(a)|$. A function $F$ is \emph{balanced} if $W_F(0) = 0$. Denote by $\nlbal(n)$ the maximum nonlinearity of a balanced $n$-variable Boolean function.
+\section{Introduction}\label{sec:intro}
 
-By Parseval's identity, $\sum_{a \in \F_2^n} W_F(a)^2 = 2^{2n}$, so $\max_a |W_F(a)| \ge 2^{n/2}$ for every Boolean function. When $n = 2m + 1 \ge 5$ is odd, $2^{n/2} = 2^m \sqrt{2}$ is irrational, and for every balanced function on $n \ge 2$ variables we have $4 \mid W_F(a)$ for all $a \in \F_2^n$. Writing $q(m) = \lfloor 2^{m-2}\sqrt{2} \rfloor$, the smallest multiple of $4$ strictly exceeding $2^{n/2}$ is
-\[
-  B_{\mathrm{bal}}(2m+1) \;=\; 4(q(m) + 1),
-\]
-giving the classical \emph{balanced Parseval nonlinearity ceiling}
-\[
-  \mathrm{parsevalBalNL}(m) \;=\; 2^{2m} - 2(q(m) + 1).
-\]
-A natural structural question is: \emph{in which odd dimensions $n = 2m+1$ can the balanced Parseval ceiling $\mathrm{parsevalBalNL}(m)$ be ruled out unconditionally by pure $2$-adic Walsh-spectrum obstructions, and what spectral rigidity is forced even on unbalanced functions attaining that ceiling?}
+The nonlinearity of a Boolean function is its minimum Hamming distance from an affine function. Maximizing this distance over all functions gives the covering radius of the first-order Reed--Muller code. The balanced problem restricts the maximization to functions that take each value equally often. In Walsh terms, this restriction forces the coefficient at zero to vanish and imposes a common divisibility condition on the other coefficients. For background on these connections, see \cite{Carlet2021,MacWilliamsSloane1977}.
 
-In this paper we give a completely elementary, self-contained, and machine-checked answer. Our proof combines three classical ingredients—discrete Walsh differences, Reed--Muller minimum distance, and Parseval energy accounting—with an elementary pure-natural-number analysis of the binary expansion of $\sqrt{2}$, avoiding real analysis, floating-point bounds, linear programming, or exhaustive search.
-
-\section{Discrete Walsh Differences and Universal Reed--Muller Distance}
-For any function $g : \F_2^n \to \Z$ and vector $d \in \F_2^n$, define the forward difference $(\Delta_d g)(a) = g(a \oplus d) - g(a)$, and for a list of directions $d_1, \dots, d_r \in \F_2^n$, define the iterated difference $\Delta_{d_1, \dots, d_r} g$.
-
-\begin{lemma}[Universal Difference Divisibility; \code{diffs\_walshBool\_dvd}]
-For every $n \ge 1$, every Boolean function $F : \F_2^n \to \F_2$, every list of $r$ directions $d_1, \dots, d_r \in \F_2^n$, and every $a \in \F_2^n$,
+For \(n=2m+1\) with \(m\ge2\), define
 \[
-  2^{r+1} \;\Big|\; (\Delta_{d_1, \dots, d_r} W_F)(a).
+  q_m=\left\lfloor 2^{m-2}\sqrt2\right\rfloor,\qquad
+  B_m=4(q_m+1),\qquad \Lambda_m=2^{2m}-2(q_m+1).
 \]
+The number \(B_m\) is the lower bound on the peak magnitude supplied by balanced Parseval, and \(\Lambda_m\) is the corresponding upper bound on nonlinearity. We write \(\nlbal(n)\) for the maximum nonlinearity among balanced functions. Our first result concerns strictness of this bound.
+
+\begin{theorem}\label{thm:main}
+For infinitely many \(m\ge3\), both of the following hold in dimension \(n=2m+1\).
+\begin{enumerate}
+\item \(\nlbal(n)\le \Lambda_m-2\).
+\item Every Boolean function \(F\) with \(\nl(F)\ge\Lambda_m\) has
+      \(W_F(a)\equiv4\pmod 8\) at every frequency \(a\). In particular, its Walsh spectrum has no zeros.
+\end{enumerate}
+\end{theorem}
+
+\begin{samepage}
+Adding a linear function translates the Walsh spectrum and preserves nonlinearity. A Walsh zero could therefore be moved to frequency zero, producing a balanced function at the same nonlinearity. The residue assertion in Theorem~\ref{thm:main} identifies the common congruence class of the spectrum.
+\end{samepage}
+
+The key observation is that Walsh coefficients cannot independently occupy their allowable residue classes. Once all coefficients are divisible by \(2^j\), their quotients modulo two have degree at most \(j-1\). A nonzero residue function then has a minimum support size. If its support consists of coefficients lying below the permitted peak, the resulting loss in the sum of squares can contradict Parseval. On the full frequency space this argument applies to successive powers of two. For a balanced function, the first nontrivial residue also identifies a hyperplane on which the divisibility is stronger. The same argument can then be applied on that hyperplane.
+
+Section~\ref{sec:prelim} derives the balanced Parseval bound. Sections~\ref{sec:energy} and \ref{sec:tests} obtain the two energy tests, and Section~\ref{sec:infinite} proves Theorem~\ref{thm:main}. Section~\ref{sec:coverage} identifies the precise binary digit conditions for the tests to apply, and Section~\ref{sec:examples} gives the quantitative coverage and numerical examples. Appendix~\ref{app:lean} relates the proof to its formalization.
+
+\section{Walsh spectra and the Parseval bound}\label{sec:prelim}
+
+Let \(V=\F_2^n\), let \(N=2^n\), and use the standard dot product on \(V\). For a Boolean function \(F\colon V\to\F_2\), set
+\[
+  W_F(a)=\sum_{x\in V}(-1)^{F(x)+a\cdot x},
+  \qquad
+  P(F)=\max_{a\in V}|W_F(a)|.
+\]
+The distance from the affine function \(x\mapsto a\cdot x+c\) is
+\(\bigl(N-(-1)^cW_F(a)\bigr)/2\). Minimizing over \(a,c\) gives
+\begin{equation}\label{eq:nl}
+  \nl(F)=\frac{N-P(F)}{2}.
+\end{equation}
+Orthogonality of the characters of \(V\) gives Parseval's identity
+\begin{equation}\label{eq:parseval}
+  \sum_{a\in V}W_F(a)^2=N^2.
+\end{equation}
+Indeed, in the expansion of the left-hand side the inner character sum over \(a\) is \(N\) when the two input vectors agree and zero otherwise.
+
+Let \(S=\{x:F(x)=1\}\) and \(c(a)=|\{x\in S:a\cdot x=1\}|\). Separating the transform of the constant sign \(1\) from the contribution of \(S\) gives
+\begin{equation}\label{eq:support}
+  W_F(a)=N\,\mathbf 1_{a=0}-2|S|+4c(a).
+\end{equation}
+For \(n\ge2\), all Walsh coefficients are therefore congruent to \(-2|S|\) modulo four. A balanced function has \(|S|=N/2\), or equivalently \(W_F(0)=0\). Its coefficients are divisible by four and its nonlinearity is even.
+
+For a balanced function, \eqref{eq:parseval} gives
+\(N^2\le (N-1)P(F)^2\). In odd dimension \(n=2m+1\ge5\) we have
+\[
+  B_m-4 < \sqrt N=2^m\sqrt2 < B_m.
+\]
+The largest multiple of four below \(B_m\) fails even the weaker condition \(P(F)^2\ge N\). The next multiple \(B_m\) satisfies the numerical condition with \(N-1\) as well: \(B_m^2-N\) is a positive multiple of \(16\), so
+\((N-1)B_m^2\ge (N-1)(N+16)>N^2\). Thus \(B_m\) is exactly the smallest multiple of four allowed by the balanced Parseval inequality. Equation~\eqref{eq:nl} gives \(\nlbal(n)\le\Lambda_m\). Once \(\Lambda_m\) is excluded, evenness gives the improvement by two.
+
+\begin{lemma}[Translation of Walsh zeros]\label{lem:twist}
+For any threshold \(\ell\), there is a balanced Boolean function of nonlinearity at least \(\ell\) if and only if there is a Boolean function of nonlinearity at least \(\ell\) whose Walsh spectrum has a zero.
 \end{lemma}
 
-If $2^j \mid W_F(a)$ for all $a \in \F_2^n$, then dividing $W_F$ by $2^j$ and reducing modulo~$2$ produces a Boolean indicator $g(a) = (W_F(a) / 2^j) \bmod 2$ whose iterated differences of order $j$ vanish modulo~$2$, meaning $\deg(g) \le j - 1$, i.e., $g \in \mathrm{RM}(j-1, n)$. By the classical minimum distance of binary Reed--Muller codes (proved inductively from first principles in \code{rm\_min\_distance}):
+\begin{proof}
+If \(W_F(a_0)=0\), put \(G(x)=F(x)+a_0\cdot x\). Then \(W_G(a)=W_F(a+a_0)\), so \(G\) has the same peak and \(W_G(0)=0\). A balanced function already has a zero at \(0\).
+\end{proof}
 
-\begin{lemma}[Reed--Muller Minimum Distance; \code{rm\_min\_distance}]
-For all $n, r \in \N$ and every $g : \F_2^n \to \Z$ such that $2 \mid (\Delta_{d_1,\dots,d_r} g)(a)$ for all $d_1, \dots, d_r, a \in \F_2^n$, if $g$ is not everywhere even, then
-\[
-  \#\{a \in \F_2^n : g(a) \equiv 1 \pmod 2\} \;\ge\; 2^{n - (r - 1)}.
-\]
+\section{Finite differences and the loss of spectral energy}\label{sec:energy}
+
+For an integer-valued function \(f\) on a binary vector space, write
+\(\Delta_d f(a)=f(a+d)-f(a)\), and use \(\Delta_{d_1}\cdots\Delta_{d_j}\) for an iterated difference. We use the higher divisibility of these differences to control the weight of the residue \(f/2^j\) modulo two.
+
+\begin{lemma}[Walsh difference divisibility]\label{lem:diff}
+Let \(F\) be a Boolean function on \(\F_2^n\). For \(0\le j\le n-1\), every \(j\)-fold difference of \(W_F\) is divisible by \(2^{j+1}\). The same divisibility holds for the restriction of \(W_F\) to a linear subspace, with differences taken in directions of that subspace.
 \end{lemma}
 
-\section{Master Theorems I and II: $2$-Adic Cascade and Hyperplane $L$-Descent}
-
-\subsection{Master Theorem I-A: Unconstrained $2$-Adic Rigidity and Zero-Free Spectra}
-Suppose $B = 2^k(2q + 1)$ with $2 \le k \le n - 1$ and $q \ge 0$, and let $F : \F_2^n \to \F_2$ be \emph{any} (not necessarily balanced) Boolean function with $|W_F(a)| \le B$ for all $a \in \F_2^n$.
-\begin{enumerate}[nosep]
-  \item If $(B - 2)^2 < 2^n$, then $\wt(F)$ must be even: an odd weight forces $W_F(a) \equiv 2 \pmod 4$ everywhere, whence $|W_F(a)| \le B - 2$ and $\sum W_F(a)^2 \le 2^n(B - 2)^2 < 2^{2n}$, contradicting Parseval. Thus $4 \mid W_F(a)$ for all $a$.
-  \item Ascending inductively through valuations $j = 2, 3, \dots, k - 1$ (\code{unconstrained\_2adic\_step}): if $2^j \mid W_F$ everywhere and $g_j(a) = (W_F(a)/2^j) \bmod 2$ is not identically zero, then $g_j \in \mathrm{RM}(j-1, n)$ has odd support at least $2^{n - (j-1)}$, and on every odd point $|W_F(a)| \le B - 2^j$. Comparing against the top-step energy budget forces $g_j \equiv 0$, so $2^{j+1} \mid W_F$ everywhere.
-  \item At the top valuation $j = k$, applying the same argument to the complement indicator $\bar{g}_k(a) = 1 - (W_F(a)/2^k) \bmod 2$ shows that if \emph{any} point satisfies $2^{k+1} \mid W_F(a)$, then at least $2^{n - (k-1)}$ points satisfy $|W_F(a)| \le B - 2^k$.
-\end{enumerate}
-
-\begin{theorem}[Unconstrained $2$-Adic Rigidity; \code{unconstrained\_exact\_residue}]
-\label{thm:unconstrained}
-Let $n \ge 3$, $2 \le k \le n - 1$, and $B = 2^k(2q + 1)$ with $q \ge 0$. Assume $(B - 2)^2 < 2^n$ and
-\begin{equation}\label{eq:tierA-unc}
-  \bigl(2^n - 2^{n-(k-1)}\bigr) B^2 \;+\; 2^{n-(k-1)} (B - 2^k)^2 \;<\; 2^{2n}.
-\end{equation}
-Then every Boolean function $F : \F_2^n \to \F_2$ satisfying $|W_F(a)| \le B$ for all $a \in \F_2^n$ must satisfy
-\[
-  W_F(a) \;\equiv\; 2^k \pmod{2^{k+1}} \qquad \text{for all } a \in \F_2^n.
-\]
-In particular, $W_F(a) \neq 0$ for every $a \in \F_2^n$, so no balanced function satisfies $|W_F| \le B$.
-\end{theorem}
-
-\subsection{Master Theorem I-B: Balanced Tier-A $2$-Adic Cascade}
-When $F$ is \emph{balanced}, we already know $W_F(0) = 0$, which automatically gives both $4 \mid W_F$ (no $(B-2)^2 < 2^n$ hypothesis needed) and one guaranteed zero point inside the $2^{k+1}$-divisible set, removing one $(B - 2^k)^2$ term from~\eqref{eq:tierA-unc}:
-
-\begin{theorem}[Balanced Tier-A Exclusion; \code{balanced\_tierA\_no\_nl}]
-\label{thm:tierA}
-Let $n \ge 3$, $2 \le k \le n - 1$, $B = 2^k(2q + 1)$ with $q \ge 0$, and $d \in \Z$ with $2^n - 2d \le B$. If
-\begin{equation}\label{eq:tierA-bal}
-  \bigl(2^n - 2^{n-(k-1)}\bigr) B^2 \;+\; \bigl(2^{n-(k-1)} - 1\bigr) (B - 2^k)^2 \;<\; 2^{2n},
-\end{equation}
-then no balanced Boolean function $F : \F_2^n \to \F_2$ has $\nl(F) \ge d$.
-\end{theorem}
-
-\subsection{Master Theorem II: Balanced Tier-B Hyperplane $L$-Descent}
-When $B = B' + 4$ with $B' = 2^r(2q + 1)$ and $r \ge 3$ (so $B \equiv 4 \pmod 8$), the Tier-A valuation is only $k = 2$, which can fail~\eqref{eq:tierA-bal} when $B$ is slightly above $2^{n/2}$. However, for any balanced $F : \F_2^{m+1} \to \F_2$, letting $v = \bigoplus_{F(x)=1} x \in \F_2^{m+1}$ be its support XOR, we have the exact congruence
-\[
-  W_F(a) \;\equiv\; 4(a \cdot v) \pmod 8 \qquad \text{for all } a \in \F_2^{m+1}.
-\]
-If $v = 0$, then $8 \mid W_F(a)$ everywhere, so $|W_F(a)| \le B'$ everywhere on $\F_2^{m+1}$. If $v \neq 0$, an involutive linear coordinate swap and shear on $\F_2^{m+1}$ maps $v$ to $e_0$, splitting the spectrum into two $m$-dimensional halves:
-\begin{itemize}[nosep]
-  \item On the affine coset $H = \{a : a \cdot v = 1\}$ ($2^m$ points), $|W_F(a)| \le B' + 4$.
-  \item On the linear hyperplane $L = v^\perp$ ($2^m$ points), $8 \mid W_F(a)$ everywhere, so $|W_F(a)| \le B'$ and $W_F(0) = 0$.
-\end{itemize}
-Applying the $2$-adic Reed--Muller cascade to the $m$-variable function $W_F|_L$ (which inherits $2^{j+1} \mid \Delta_{d_1,\dots,d_j} (W_F|_L)$ and $W_F(0) = 0$) from valuation $j = 3$ up to $r$ gives:
-
-\begin{theorem}[Balanced Tier-B Hyperplane $L$-Descent; \code{balanced\_tierB\_no\_nl}]
-\label{thm:tierB}
-Let $m \ge 3$, $3 \le r \le m$, $B' = 2^r(2q + 1)$ with $q \ge 0$, and $d \in \Z$ with $2^{m+1} - 2d \le B' + 4$. If
-\begin{equation}\label{eq:tierB}
-  2^m (B' + 4)^2 \;+\; \bigl(2^m - 2^{m-(r-1)}\bigr) (B')^2 \;+\; \bigl(2^{m-(r-1)} - 1\bigr)(B' - 2^r)^2 \;<\; 2^{2(m+1)},
-\end{equation}
-then no balanced Boolean function $F : \F_2^{m+1} \to \F_2$ has $\nl(F) \ge d$.
-\end{theorem}
-
-\section{Unconditional Infinite-Family Theorems via Pure-$\N$ Irrationality of $\sqrt{2}$}
-Define the pure-$\N$ binary-digit sequence \code{sqrtStep} $q : \N \to \N$ by $q(2) = 1$ and, for $m \ge 2$,
-\[
-  q(m + 1) \;=\;
-  \begin{cases}
-    2q(m) + 1 & \text{if } (2q(m) + 1)^2 \le 2^{2m - 1}, \\
-    2q(m)     & \text{otherwise.}
-  \end{cases}
-\]
-Inductively, $q(m)^2 < 2^{2m-3} < (q(m) + 1)^2$ for every $m \ge 2$ (\code{parsevalBalPeak\_exact}), because no odd power of $2$ is a perfect square (\code{odd\_two\_pow\_ne\_sq}), so $B_{\mathrm{bal}}(2m+1) = 4(q(m)+1)$ is indeed the exact smallest multiple of $4$ exceeding $2^{m + 1/2}$.
-
-Because $\sqrt{2}$ is irrational, the binary bits $b_m = q(m) \bmod 2$ are neither eventually all~$0$ nor eventually all~$1$ (proved completely in pure $\N$ with zero real analysis). Consequently, for every $M \in \N$, there exists $m \ge 3$ with $2m + 1 \ge M$ at which a $0 \to 1$ bit transition occurs:
-\[
-  q(m) \text{ is even} \qquad\text{and}\qquad q(m + 1) = 2q(m) + 1.
-\]
-At any $0 \to 1$ transition index $m$:
-\begin{enumerate}[nosep]
-  \item Since $q(m)$ is even, $B_{\mathrm{bal}}(2m+1) = 4(q(m) + 1) \equiv 4 \pmod 8$, so $k = v_2(B_{\mathrm{bal}}) = 2$.
-  \item Because $q(m+1) = 2q(m) + 1$, we have $(2q(m) + 1)^2 < 2^{2m - 1}$, i.e.,
-  \[
-    \bigl(B_{\mathrm{bal}}(2m+1) - 2\bigr)^2 \;=\; 4\bigl(2q(m) + 1\bigr)^2 \;<\; 2^{2m+1}.
-  \]
-  \item Substituting $k = 2$ and $B = B_{\mathrm{bal}}(2m+1)$ into the left-hand side of~\eqref{eq:tierA-unc} gives the algebraic identity
-  \[
-    2^{n-1} B^2 + 2^{n-1}(B - 4)^2 \;=\; 2^n\bigl((B - 2)^2 + 4\bigr).
-  \]
-  Moreover, $(B - 2)^2 = 4(2q(m)+1)^2 \equiv 4 \pmod{32}$, whereas $2^{2m+1} \equiv 0 \pmod{32}$ for $m \ge 3$; hence $(B - 2)^2 \le 2^{2m+1} - 28$, so $(B - 2)^2 + 4 < 2^{2m+1}$, immediately verifying~\eqref{eq:tierA-unc} and~\eqref{eq:tierA-bal}.
-\end{enumerate}
-
-Applying Theorems~\ref{thm:unconstrained} and~\ref{thm:tierA} at every $0 \to 1$ transition index $m$ yields both infinite-family theorems unconditionally:
-
-\begin{theorem}[Infinitely Many Odd Dimensions Beat Balanced Parseval; \code{infinitely\_many\_odd\_beat\_balanced\_parseval}]
-For every $M \in \N$, there exists $m \ge 3$ with $n = 2m + 1 \ge M$ such that no balanced Boolean function $F : \F_2^n \to \F_2$ satisfies $\nl(F) \ge \mathrm{parsevalBalNL}(m)$ (hence $\nlbal(n) \le \mathrm{parsevalBalNL}(m) - 2$).
-\end{theorem}
-
-\begin{theorem}[Infinitely Many Odd Dimensions Force Zero-Free Spectra; \code{infinitely\_many\_odd\_unconstrained\_zero\_free}]
-For every $M \in \N$, there exists $m \ge 3$ with $n = 2m + 1 \ge M$ such that \emph{every} (even unbalanced) Boolean function $F : \F_2^n \to \F_2$ satisfying $\nl(F) \ge \mathrm{parsevalBalNL}(m)$ must satisfy
-\[
-  W_F(a) \;\equiv\; 4 \pmod 8 \quad\text{and}\quad W_F(a) \neq 0 \qquad \text{for all } a \in \F_2^n.
-\]
-\end{theorem}
-
-\section{Exactly Which Odd Dimensions Are Covered}\label{sec:coverage}
-Throughout this section $n = 2m + 1$ with $m \ge 3$, $N = 2^n$, $q = q(m) = \lfloor 2^{m-2}\sqrt2 \rfloor$, $B = B_{\mathrm{bal}}(n) = 4(q+1)$, and $b_j = q(j) \bmod 2$, so that $q(j+1) = 2q(j) + b_{j+1}$. Put $x = 2^{m-2}\sqrt2 = \sqrt N / 4$; then $q = \lfloor x \rfloor$ ends in the bit $b_m$, and the binary digits of the fractional part $\{x\}$ are $b_{m+1}, b_{m+2}, \dots$. We say that $n$ is \emph{covered} if Theorem~\ref{thm:tierA} or Theorem~\ref{thm:tierB} applies with some admissible peak, so that no balanced function on $n$ variables attains $\mathrm{parsevalBalNL}(m)$.
-
-\subsection{The two energy inequalities in normalised form}
-Write $s = 2^k$ for the valuation parameter of Theorem~\ref{thm:tierA}. Expanding~\eqref{eq:tierA-bal}, with $2^{n-(k-1)} = 2N/s$, and dividing by $N$ gives the equivalent form
-\begin{equation}\label{eq:A-norm}
-  (B-2)^2 + 2s - 4 - \frac{(B-s)^2}{N} \;<\; N .
-\end{equation}
-Likewise, with $s = 2^r$ and $B = B' + 4$, the Tier~B inequality~\eqref{eq:tierB} on $n = 2m+1$ variables (Theorem~\ref{thm:tierB} with its $m$ replaced by $2m$) is equivalent to
-\begin{equation}\label{eq:B-norm}
-  (B-3)^2 + s + 7 - \frac{(B'-s)^2}{N} \;<\; N .
-\end{equation}
-The unconstrained inequality~\eqref{eq:tierA-unc} is equivalent to $(B-2)^2 + 2s - 4 < N$.
-
-\subsection{Exact criteria}
-\begin{theorem}[Tier~A criterion]\label{thm:A-exact}
-At the balanced peak $B = B_{\mathrm{bal}}(n)$ with $k = v_2(B)$, inequality~\eqref{eq:tierA-bal} holds if and only if $(B-2)^2 < N$, if and only if $b_{m+1} = 1$.
-\end{theorem}
-
 \begin{proof}
-Since $B = 4(q+1) < \sqrt N + 4$ and $s \ge 4$, we have $0 \le B - s < \sqrt N$, so $0 \le (B-s)^2/N < 1$. Write $B = s u$ with $u$ odd. Then $(B-2)^2 = s^2u^2 - 4su + 4 \equiv 4 \pmod{4s}$, and $4s \mid N$ because $k + 2 \le n$. Hence $D = N - (B-2)^2 \equiv -4 \pmod{4s}$, and $D \ne 0$ because $N$ is not a square. If $D < 0$, then~\eqref{eq:A-norm} fails, because $2s - 4 - (B-s)^2/N > -1$. If $D > 0$, then $D \ge 4s - 4 > 2s - 4$ and~\eqref{eq:A-norm} holds. Finally, $(B-2)^2 < N$ means $4q + 2 < 4x$, that is, $\{x\} > \tfrac12$, which is $b_{m+1} = 1$. Equivalently $q(m+1) = 2q(m)+1$, which is the odd branch of \code{sqrtStep}.
+Each difference in direction \(d\) multiplies the summand at \(x\) by \((-1)^{d\cdot x}-1\). Thus the \(j\)-fold difference equals \((-2)^j\) times a sum of signs over the solutions of \(d_i\cdot x=1\) for \(1\le i\le j\). A consistent system gives an affine space of size at least \(2^{n-j}\), an even number under the stated hypothesis. An inconsistent system gives the empty sum. Restricting to a subspace leaves both the summand and the differences in its directions unchanged.
 \end{proof}
 
-\begin{theorem}[Tier~B criterion]\label{thm:B-exact}
-Theorem~\ref{thm:tierB} applies at $B = B_{\mathrm{bal}}(n)$ if and only if $b_m = 0$ and $(B-3)^2 < N$, if and only if $b_m = 0$ and $(b_{m+1}, b_{m+2}) \ne (0,0)$.
-\end{theorem}
+\begin{lemma}[Weight of a nonzero residue function]\label{lem:rm}
+Let \(g\colon\F_2^d\to\F_2\) have all \(j\)-fold differences zero, where \(1\le j\le d\). If \(g\) is nonzero, then \(\wt(g)\ge2^{d-j+1}\).
+\end{lemma}
 
 \begin{proof}
-Theorem~\ref{thm:tierB} needs $B' = B - 4 = 4q$ to be divisible by $8$, that is, $q$ even, which is $b_m = 0$. Then $s = 2^r \ge 8$. Write $B' = s u$ with $u$ odd. Then $(B-3)^2 = (B'+1)^2 \equiv 1 \pmod{2s}$, so $D' = N - (B-3)^2 \equiv -1 \pmod{2s}$. Again $0 \le (B'-s)^2/N < 1$. If $D' < 0$, inequality~\eqref{eq:B-norm} fails. If $D' > 0$, then $D' \ge 2s - 1 \ge s + 7$, with equality only when $s = 8$ and $D' = 15$. That case is impossible: $N = 2^n \equiv 2 \pmod 3$ for odd $n$, while $(B-3)^2 + 15 \equiv 0$ or $1 \pmod 3$. So for $D' > 0$ we get $D' > s + 7$, and~\eqref{eq:B-norm} holds. Finally, $(B-3)^2 < N$ means $4q + 1 < 4x$, that is, $\{x\} > \tfrac14$. Since $\{x\}$ is irrational, this holds exactly when $b_{m+1} = 1$ or $b_{m+2} = 1$.
+In the squarefree polynomial representing \(g\), the coefficient of a monomial supported on a set \(I\) is the difference in the coordinate directions indexed by \(I\), evaluated at zero. All differences of order at least \(j\) vanish, so \(g\) has degree at most \(j-1\). We recall the minimum-weight argument for the resulting Reed--Muller code.
+
+A nonzero Boolean polynomial of degree at most \(e\le d\) has weight at least \(2^{d-e}\). The assertion is immediate for \(e=0\) and \(e=d\). For \(0<e<d\), split into the two restrictions \(g_0,g_1\) at the last coordinate. If \(g_0=g_1\), their common nonzero function has weight at least \(2^{d-1-e}\) by induction. If \(g_0\ne g_1\), the polynomial \(g_0+g_1\) has degree at most \(e-1\). Its support contributes at least one to \(\wt(g_0)+\wt(g_1)\) at each of its at least \(2^{(d-1)-(e-1)}\) points. Taking \(e=j-1\) proves the claim.
 \end{proof}
 
-\begin{theorem}[No larger peak helps; the cascades gain at most $2$]\label{thm:limit}
-Let $n \ge 7$ be odd. For every integer $B \ge B_{\mathrm{bal}}(n) + 4$, neither~\eqref{eq:tierA-bal} (for any admissible $k$) nor~\eqref{eq:tierB} (for any admissible $r$) holds. Consequently:
-\begin{enumerate}[nosep]
-  \item $n$ is covered if and only if one of the two theorems applies at $B = B_{\mathrm{bal}}(n)$;
-  \item Theorems~\ref{thm:tierA} and~\ref{thm:tierB} never prove $\nlbal(n) \le \mathrm{parsevalBalNL}(m) - 4$.
+If \(2^j\) divides every value of \(f\) and \(2^{j+1}\) divides its \(j\)-fold differences, then \(f/2^j\bmod 2\) satisfies Lemma~\ref{lem:rm}. Adding the constant \(1\) gives another function satisfying that lemma. This permits a weight bound for either parity class when it is nonempty.
+
+For \(D=2^d\), a positive integer \(P\), and \(s=2^k\) with \(1\le k\le d\) and \(P/s\) an odd integer, set
+\begin{equation}\label{eq:energy}
+  M_s=\frac{2D}{s},\qquad
+  \E_\eta(D,P,s)=(D-M_s)P^2+(M_s-\eta)(P-s)^2,
+  \qquad \eta\in\{0,1\}.
+\end{equation}
+Here \(\eta=1\) means a zero value is known. The formula bounds the square sum if at least \(M_s\) points lie below the peak by at least \(s\), with a subtraction for the known zero when it lies among those points. Figure~\ref{fig:energy-deficit} shows how each parity case produces a square-sum deficit.
+
+\begin{lemma}[Energy bound for successive residues]\label{lem:energy}
+Suppose \(f\colon\F_2^d\to\Z\) satisfies \(|f|\le P\), that \(2^p\mid f\) pointwise for some \(1\le p\le k\), and that its \(j\)-fold differences are divisible by \(2^{j+1}\) for \(p\le j\le k\). When \(\eta=1\), assume \(f\) has a zero. If
+\[
+  \sum_a f(a)^2>\E_\eta(D,P,s),
+\]
+then \(f(a)\equiv s\pmod{2s}\) for all \(a\). In particular, when \(\eta=1\) the square sum is at most \(\E_1(D,P,s)\).
+\end{lemma}
+
+\begin{proof}
+Suppose the divisibility \(2^j\mid f\) has been reached for \(p\le j<k\), and put \(u=2^j\). If some \(f(a)/u\) is odd, then at least \(2D/u\) quotients are odd by Lemma~\ref{lem:rm}. Since \(2u\mid P\), all these points satisfy \(|f(a)|\le P-u\). The loss relative to \(DP^2\) is at least
+\begin{equation}\label{eq:loss}
+  \frac{2D}{u}\bigl(P^2-(P-u)^2\bigr)=2D(2P-u).
+\end{equation}
+If a zero is known, it lies outside this odd set and contributes a further loss of \(P^2\). Since \(u<s\le P\), the loss in either case is at least
+\[
+  2D(2P-s)+\eta(P-s)^2=DP^2-\E_\eta(D,P,s).
+\]
+The assumed square sum rules this out, so all \(f(a)/u\) are even. Induction gives \(s\mid f\).
+
+At \(j=k\), the peak \(P\) is an odd multiple of \(s\). If an even quotient \(f(a)/s\) occurs, apply Lemma~\ref{lem:rm} to \(1+f/s\bmod 2\). At least \(M_s\) points have even quotients and satisfy \(|f(a)|\le P-s\). A known zero lies in this set and reduces the bound by \((P-s)^2\). This gives the square-sum bound \(\E_\eta(D,P,s)\), a contradiction. Every quotient \(f(a)/s\) is therefore odd. A zero precludes that conclusion when \(\eta=1\).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \node[proof panel, fill=black!3, text width=4.55cm, minimum height=1.25cm]
+    (earlier) at (-2.65,3.87)
+    {\(\boldsymbol{j<k}\)\\
+     \(u=2^j\), \(P/u\) even\\
+     One odd quotient \(f(a)/u\)};
+  \node[proof panel, fill=black!3, text width=4.55cm, minimum height=1.25cm]
+    (terminal) at (2.65,3.87)
+    {\(\boldsymbol{j=k}\)\\
+     \(u=s\), \(P/u\) odd\\
+     One even quotient \(f(a)/u\)};
+  \node[align=center] (weight) at (0,2.29)
+    {Reed--Muller minimum weight\\
+     At least \(2D/u\) quotients of that parity};
+  \draw[proof arrow] ([xshift=.70cm]earlier.south) -- ([xshift=-1.25cm]weight.north);
+  \draw[proof arrow] ([xshift=-.70cm]terminal.south) -- ([xshift=1.25cm]weight.north);
+  \draw[proof arrow] ([xshift=-1.5cm]weight.south) -- (-1.5,1.57);
+
+  \fill[black!3] (-4.25,0) rectangle (4.25,1.48);
+  \fill[black!16] (-4.25,.77) rectangle (0,1.48);
+  \draw[black!65] (-4.25,0) rectangle (4.25,1.48);
+  \draw[black!65] (0,0) -- (0,1.48);
+  \draw[black!65] (-4.25,.77) -- (0,.77);
+  \node[left] at (-4.27,1.48) {\(P^2\)};
+  \node[left] at (-4.27,.77) {\((P-u)^2\)};
+  \node[left] at (-4.27,0) {\(0\)};
+  \node at (-2.125,1.125) {Guaranteed loss};
+  \node at (-2.125,.37) {\(\lvert f(a)\rvert\le P-u\)};
+  \node at (2.125,.70) {\(\lvert f(a)\rvert\le P\)};
+  \node at (-2.125,-.26) {\(2D/u\) frequencies};
+  \node at (2.125,-.26) {\(D-2D/u\) other frequencies};
+  \node at (0,-.84)
+    {\(\displaystyle \text{Loss}\ \ge\ \frac{2D}{u}
+       \bigl(P^2-(P-u)^2\bigr)=2D(2P-u)\)};
+\end{tikzpicture}
+\caption{The energy deficit in Lemma~\ref{lem:energy}. Both parity cases force at least \(2D/u\)
+frequencies to have magnitude at most \(P-u\). The shaded area represents the
+guaranteed deficit before accounting for a known zero. The group widths and square heights are schematic.}
+\label{fig:energy-deficit}
+\end{figure}
+
+\section{Two exclusion tests}\label{sec:tests}
+
+\subsection{The full spectrum}
+
+A peak \(P\) with valuation \(k\ge2\) supplies a terminal residue modulo \(2^{k+1}\). For a balanced function the zero coefficient is available at the outset. For a general function, the first step is to rule out odd weight and so obtain divisibility by four.
+
+\begin{theorem}[Full-spectrum test]\label{thm:full}
+Let \(2\le k\le n-1\), \(s=2^k\), and let \(P\) be a positive odd multiple of \(s\).
+\begin{enumerate}
+\item If \((P-2)^2<N\) and \(\E_0(N,P,s)<N^2\), every Boolean function with \(P(F)\le P\) satisfies \(W_F(a)\equiv s\pmod{2s}\) at all \(a\).
+\item If \(\E_1(N,P,s)<N^2\), there is no balanced Boolean function with \(P(F)\le P\). In particular, this excludes nonlinearity at least \(\ell\) for any integer \(\ell\) with \(N-2\ell\le P\).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Here $B > \sqrt N + 4$. In~\eqref{eq:A-norm} we have $s \ge 4$ and $(B-s)^2 \le B^2$, so the left side is at least $g(B) = (B-2)^2 + 4 - B^2/N$. The function $g$ is increasing for $B \ge 3$, and
-\[
-  g(\sqrt N + 4) = N + 4\sqrt N + 8 - \bigl(1 + 4/\sqrt N\bigr)^2 > N .
-\]
-In~\eqref{eq:B-norm} we have $s \ge 8$, so the left side is at least $h(B) = (B-3)^2 + 15 - B^2/N$, which is increasing, and $h(\sqrt N + 4) = N + 2\sqrt N + 16 - (1 + 4/\sqrt N)^2 > N$. For~(1), a peak usable at the ceiling $d = \mathrm{parsevalBalNL}(m)$ must satisfy $B \ge 2^n - 2d = B_{\mathrm{bal}}$. Admissible peaks are multiples of $4$: in Theorem~\ref{thm:tierA} because $B = 2^k(2q+1)$ with $k \ge 2$, and in Theorem~\ref{thm:tierB} because $B = B' + 4$ with $8 \mid B'$. So every admissible peak other than $B_{\mathrm{bal}}$ is at least $B_{\mathrm{bal}} + 4$. For~(2), proving $\nlbal(n) \le \mathrm{parsevalBalNL}(m) - 4$ means excluding nonlinearity $\mathrm{parsevalBalNL}(m) - 2$, which needs a peak at least $B_{\mathrm{bal}} + 4$.
+For the first assertion, if \(|S|\) were odd, \eqref{eq:support} would put all coefficients in the residue class \(2\bmod4\). Their magnitudes would be at most \(P-2\), giving a sum of squares at most \(N(P-2)^2<N^2\). Hence \(|S|\) is even and all coefficients are divisible by four. Apply Lemma~\ref{lem:energy} with \(f=W_F\), \(p=2\), \(\eta=0\) and square sum \(N^2\). Lemma~\ref{lem:diff} supplies the differences through order \(k\).
+
+For the second assertion, balance gives both the divisibility by four and the zero at \(0\). The same application with \(\eta=1\) contradicts Parseval. The statement about \(\ell\) follows from \eqref{eq:nl}.
 \end{proof}
 
-Combining Theorems~\ref{thm:A-exact}--\ref{thm:limit}:
+\subsection{A hyperplane of greater divisibility}
 
-\begin{corollary}[Exact digit characterisation]\label{cor:digits}
-For every $m \ge 3$, the odd dimension $n = 2m + 1$ is covered if and only if
+When \(P\equiv4\pmod8\), the full-spectrum test stops at \(k=2\). In the balanced case, the class where the coefficients are divisible by eight has additional structure. In fact \eqref{eq:support} gives
+\begin{equation}\label{eq:xor}
+  W_F(a)\equiv 4(a\cdot v)\pmod8,\qquad
+  v=\sum_{x\in S}x\in\F_2^n\quad(n\ge3).
+\end{equation}
+Here \(c(a)\bmod2=a\cdot v\), and the other two terms of \eqref{eq:support} are multiples of eight. If \(v\ne0\), the divisible class is the hyperplane \(v^\perp\). If \(v=0\), the entire spectrum is divisible by eight and we may restrict to any hyperplane through zero.
+
+Figure~\ref{fig:hyperplane-split} shows how the stronger cap on the divisible half enters the energy estimate.
+
+\begin{theorem}[Hyperplane test]\label{thm:half}
+Let \(n\ge4\), \(D=N/2\), \(3\le r\le n-1\), and \(s=2^r\). Let \(P'\) be a positive odd multiple of \(s\) and set \(P=P'+4\). If
+\begin{equation}\label{eq:half}
+  D P^2+\E_1(D,P',s)<N^2,
+\end{equation}
+there is no balanced Boolean function with \(P(F)\le P\). In particular, this excludes nonlinearity at least \(\ell\) if \(N-2\ell\le P\).
+\end{theorem}
+
+\begin{proof}
+Take a hyperplane \(L\) of divisibility by eight as above. Since \(P'\) is a multiple of eight, the bound \(P'+4\) implies \(|W_F|\le P'\) on \(L\). The restriction has a zero at \(0\), and its differences through order \(r\) retain the divisibility of Lemma~\ref{lem:diff}. Apply Lemma~\ref{lem:energy} on the \((n-1)\)-dimensional space \(L\), with \(p=3\) and \(\eta=1\). The square sum on \(L\) is at most \(\E_1(D,P',s)\). The complementary coset contributes at most \(DP^2\). Together these bounds contradict Parseval under \eqref{eq:half}.
+\end{proof}
+
+The hyperplane proof uses the Walsh differences inherited from the ambient space. In particular, the order-\((n-1)\) differences on \(L\) have the extra factor of two even though \(\dim L=n-1\). This accounts for the endpoint \(r=n-1\).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \node at (0,3.20) {\(P=P'+4,\qquad 8\mid P',\qquad D=N/2\)};
+  \node[proof panel, fill=black!8, text width=5.05cm,
+        minimum height=2.25cm, inner ysep=7pt]
+    (linear) at (-2.94,1.56)
+    {\textbf{Linear hyperplane}\strut\\[2pt]
+     \(L=v^\perp=\{a:a\cdot v=0\}\)\\[2pt]
+     \(\lvert L\rvert=D,\qquad 8\mid W_F(a)\)\\[2pt]
+     \(\lvert W_F(a)\rvert\le P',\qquad W_F(0)=0\)};
+  \node[proof panel, fill=black!3, text width=5.05cm,
+        minimum height=2.25cm, inner ysep=7pt]
+    (affine) at (2.94,1.56)
+    {\textbf{Affine coset} \(L^c\)\strut\\[2pt]
+     \(a\cdot v=1,\qquad \lvert L^c\rvert=D\)\\[2pt]
+     \(W_F(a)\equiv4\pmod8\)\\[2pt]
+     \(\lvert W_F(a)\rvert\le P\)};
+  \node (linear sum) at (-2.94,-.47)
+    {\(\displaystyle \sum_{a\in L} W_F(a)^2 \le \E_1(D,P',s)\)};
+  \node (affine sum) at (2.94,-.47)
+    {\(\displaystyle \sum_{a\notin L} W_F(a)^2 \le DP^2\)};
+  \draw[proof arrow] (linear.south) -- (linear sum.north);
+  \draw[proof arrow] (affine.south) -- (affine sum.north);
+\end{tikzpicture}
+\caption{The two frequency classes in the hyperplane test when \(v\ne0\).
+The residue \(0\bmod 8\) lowers the cap to \(P'\) on \(L\).
+If \(v=0\), every coefficient is divisible by eight and any hyperplane through zero
+gives the same two energy bounds.}
+\label{fig:hyperplane-split}
+\end{figure}
+
+\section{Infinitely many dimensions}\label{sec:infinite}
+
+For \(j\ge2\), put \(b_j=q_j\bmod2\), so that \(\sqrt2=(b_2.b_3b_4\cdots)_2\). The integers \(q_j\) satisfy
 \[
-  b_{m+1} = 1 \qquad\text{or}\qquad (b_m, b_{m+1}, b_{m+2}) = (0, 0, 1).
+  q_{j+1}=2q_j+b_{j+1},\qquad
+  b_{j+1}=1\ \Longleftrightarrow\ (2q_j+1)^2<2^{2j-1}.
 \]
-By pattern of $(b_m, b_{m+1}, b_{m+2})$:
+Indeed \(q_j^2<2^{2j-3}<(q_j+1)^2\), and doubling the corresponding interval for the square root leaves the two possibilities \(2q_j,2q_j+1\). An odd power of two cannot be an integer square. These relations also give the exact integer recurrence used to compute the digits.
 
+An irrational binary expansion cannot end in all zeros or in all ones. If it had only finitely many consecutive \(01\) blocks, then its tail would either be all zeros or stay all ones after its first subsequent \(1\). Thus \(b_m=0,\ b_{m+1}=1\) holds for arbitrarily large \(m\).
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose \(m\ge3\) at a \(01\) block and put \(P=B_m\), \(N=2^{2m+1}\). The parity of \(q_m\) gives \(P\equiv4\pmod8\). The next bit gives \(P-2=2(2q_m+1)<\sqrt N\). Moreover \((P-2)^2\equiv4\pmod{32}\), since the square of an odd integer is \(1\) modulo eight. As \(32\mid N\), the positive difference \(N-(P-2)^2\) is at least \(28\). For \(s=4\), the energy in Theorem~\ref{thm:full}(1) is
+\[
+ \E_0(N,P,4)=\frac N2 P^2+\frac N2(P-4)^2
+            =N\bigl((P-2)^2+4\bigr)<N^2.
+\]
+Thus \(W_F(a)\equiv4\pmod8\) at every \(a\) whenever \(P(F)\le B_m\), equivalently \(\nl(F)\ge\Lambda_m\). This excludes balanced functions at that threshold, and their even nonlinearity gives \(\nlbal(2m+1)\le\Lambda_m-2\).
+\end{proof}
+
+
+\section{Exact reach of the two tests}\label{sec:coverage}
+
+We now fix \(m\ge3\) and \(N=2^{2m+1}\), and ask which \(\Lambda_m\) the two balanced exclusion tests can rule out. At the Parseval peak \(B_m\), their inequalities reduce to two comparisons with \(\sqrt N\). We first derive these comparisons and then show that testing a larger peak cannot help.
+
+\subsection{At the Parseval peak}
+
+Write \(B=B_m\), \(x=\sqrt N/4\), and \(s=2^k\) for the full-spectrum test or \(s=2^r\) for the hyperplane test. Then \(q_m=\lfloor x\rfloor\), and the fractional part of \(x\) begins with the digits \(b_{m+1},b_{m+2}\). Since \(\sqrt N+4<2^{m+1}\) for \(m\ge3\), the valuation of \(B\) is at most \(m\). If \(B'=B-4\) is divisible by eight, its valuation is also at most \(m\). Thus the valuation ranges in Section~\ref{sec:tests} hold whenever the requisite divisibility holds.
+
+Dividing the energy bounds by \(N\) and expanding \eqref{eq:energy} gives
+\begin{align}
+ \frac{\E_1(N,B,s)}{N}
+   &=(B-2)^2+2s-4-\frac{(B-s)^2}{N}, \label{eq:fullnorm}\\
+ \frac{(N/2)B^2+\E_1(N/2,B',s)}{N}
+   &=(B-3)^2+s+7-\frac{(B'-s)^2}{N}. \label{eq:halfnorm}
+\end{align}
+The balanced tests apply exactly when the corresponding expression is less than \(N\) and the relevant peak and valuation meet the hypotheses.
+
+\begin{proposition}[Full-spectrum criterion]\label{prop:A}
+At \(B=B_m\), the balanced full-spectrum test applies if and only if \((B-2)^2<N\), equivalently \(b_{m+1}=1\). In that case, every Boolean function with \(P(F)\le B\) satisfies
+\[
+  W_F(a)\equiv 2^k\pmod{2^{k+1}}\qquad\text{for all \(a\)},\qquad
+  k=\val(B)=2+\val(q_m+1).
+\]
+\end{proposition}
+
+\begin{proof}
+Set \(s=2^k\). We have \(0\le B-s<\sqrt N\), so the last fraction in \eqref{eq:fullnorm} is less than \(1\). Since \(s\ge4\), \(s\mid B\), and \(4s\mid N\), the difference
+\[
+  D_A=N-(B-2)^2
+\]
+is congruent to \(-4\) modulo \(4s\). It is nonzero because \(N\) is not a square. If \(D_A<0\), the right side of \eqref{eq:fullnorm} exceeds \(N\). If \(D_A>0\), then \(D_A\ge4s-4>2s-4\), so \eqref{eq:fullnorm} is less than \(N\). The same strict margin gives \(\E_0(N,B,s)/N=(B-2)^2+2s-4<N\). The residue conclusion follows from Theorem~\ref{thm:full}(1).
+
+Finally, \(B-2=4q_m+2\), so \((B-2)^2<N\) is equivalent to \(x-q_m>1/2\). The fractional part is irrational, and this inequality is equivalent to \(b_{m+1}=1\).
+\end{proof}
+
+\begin{proposition}[Hyperplane criterion]\label{prop:B}
+At \(B=B_m\), the hyperplane test applies if and only if \(b_m=0\) and \((B-3)^2<N\). Equivalently, it applies when \(b_m=0\) and at least one of \(b_{m+1},b_{m+2}\) equals \(1\).
+\end{proposition}
+
+\begin{proof}
+The admissible shape \(B=B'+4\) with \(8\mid B'\) requires \(q_m\) even. Assume this and put \(s=2^{\val(B')}\). Since \(0\le B'-s<\sqrt N\), the last fraction in \eqref{eq:halfnorm} is less than \(1\). We have
+\[
+  D_B=N-(B-3)^2=N-(B'+1)^2\equiv -1\pmod{2s}.
+\]
+Again \(D_B\ne0\). If \(D_B<0\), the right side of \eqref{eq:halfnorm} exceeds \(N\). If \(D_B>0\), then \(D_B\ge2s-1\ge s+7\). The only possibility for equality with \(s+7\) is \(s=8\), \(D_B=15\). This would give \(N=(B-3)^2+15\), impossible because \(N\equiv2\pmod3\) in odd dimension and squares modulo three are \(0\) and \(1\). Thus \(D_B>s+7\) and \eqref{eq:halfnorm} is less than \(N\).
+
+Since \(B-3=4q_m+1\), the inequality \((B-3)^2<N\) is equivalent to \(x-q_m>1/4\). The latter is decided by the first two fractional bits, with equality ruled out by irrationality.
+\end{proof}
+
+\subsection{Peaks above the Parseval peak}
+
+\begin{proposition}[Limitation of the two energy inequalities]\label{prop:limit}
+In odd dimension \(n=2m+1\ge7\), no admissible peak \(P\ge B_m+4\) satisfies either of the balanced exclusion inequalities of Section~\ref{sec:tests}. In particular, the improvement obtained by either test is at most two in balanced nonlinearity.
+\end{proposition}
+
+\begin{proof}
+Equations~\eqref{eq:fullnorm} and \eqref{eq:halfnorm} hold with \(B\) replaced by any admissible peak \(P\) and \(B'\) by \(P-4\). The normalized full-spectrum and hyperplane bounds are respectively bounded below by
+\[
+  g(P)=(P-2)^2+4-P^2/N,\qquad
+  h(P)=(P-3)^2+15-P^2/N,
+\]
+using \(s\ge4\) in the first case and \(s\ge8\) in the second. Both quadratic functions are increasing for \(P\ge\sqrt N+4\): their derivatives there are positive since \(N\ge128\). At \(\sqrt N+4\), their values are
+\[
+ \begin{split}
+  g(\sqrt N+4)&=N+4\sqrt N+8-(1+4/\sqrt N)^2,\\
+  h(\sqrt N+4)&=N+2\sqrt N+16-(1+4/\sqrt N)^2,
+ \end{split}
+\]
+both greater than \(N\). This proves the claim about \(P\), because \(B_m>\sqrt N\).
+
+To exclude nonlinearity \(\Lambda_m\), the test requires \(P\ge N-2\Lambda_m=B_m\). To exclude \(\Lambda_m-2\), it requires \(P\ge B_m+4\). The latter is ruled out by the energy estimates just proved.
+\end{proof}
+
+\begin{theorem}[Exact digit criterion]\label{thm:coverage}
+Let \(n=2m+1\) with \(m\ge3\). The two balanced exclusion tests yield \(\nlbal(n)\le\Lambda_m-2\) precisely when
+\begin{equation}\label{eq:digits}
+ b_{m+1}=1
+ \qquad\text{or}\qquad
+ (b_m,b_{m+1},b_{m+2})=(0,0,1).
+\end{equation}
+In each such dimension, every Boolean function with \(\nl(F)\ge\Lambda_m\) has a zero-free Walsh spectrum. When \(b_{m+1}=1\), the more precise congruence of Proposition~\ref{prop:A} holds.
+\end{theorem}
+
+\begin{proof}
+Admissible peaks are multiples of four. Proposition~\ref{prop:limit} shows that \(B_m\) is the only admissible peak at which either test can exclude \(\Lambda_m\). The union of the criteria of Propositions~\ref{prop:A} and \ref{prop:B} is exactly \eqref{eq:digits}. Lemma~\ref{lem:twist} gives the zero-free conclusion. The residue conclusion is Proposition~\ref{prop:A}.
+\end{proof}
+
+For clarity, the following table displays the individual tests on the three-digit blocks. A dimension is called \emph{covered} when at least one test applies.
 \begin{center}
 \small
-\begin{tabular}{@{}cccccccc@{}}
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
-$000$ & $001$ & $010$ & $011$ & $100$ & $101$ & $110$ & $111$ \\
+Block & \(000\) & \(001\) & \(010\) & \(011\) & \(100\) & \(101\) & \(110\) & \(111\)\\
 \midrule
-gap & B & A & A & gap & gap & A & A \\
+Full spectrum & & & Yes & Yes & & & Yes & Yes\\
+Hyperplane    & & Yes & Yes & Yes & & & & \\
 \bottomrule
 \end{tabular}
 \end{center}
-\end{corollary}
 
-This turns the computational observation of version~2 into a theorem. The exact-arithmetic script \code{analysis/v3\_checks.py} confirms Theorems~\ref{thm:A-exact}--\ref{thm:limit} and Corollary~\ref{cor:digits} directly against the inequalities for every odd $n$ with $7 \le n \le 20{,}001$. In particular, the covered odd $n \le 41$ are exactly the eleven of Table~\ref{tab:corollaries}, and $11, 15, 19, 21, 23, 25, 31$ are not covered.
+\section{Counting and examples}\label{sec:examples}
 
-\subsection{Spectral rigidity in every covered dimension}
-\begin{lemma}[Linear twist]\label{lem:twist}
-For every $n$ and every threshold $d$, no balanced Boolean function on $n$ variables has $\nl \ge d$ if and only if every Boolean function on $n$ variables with $\nl \ge d$ has a zero-free Walsh spectrum.
-\end{lemma}
+\subsection{A lower bound on the number of covered dimensions}
 
-\begin{proof}
-If $W_F(a_0) = 0$, then $G = F \oplus \langle a_0, \cdot \rangle$ has $W_G(a) = W_F(a \oplus a_0)$. So $W_G(0) = 0$, which means $G$ is balanced, and $\nl(G) = \nl(F)$. Conversely, a balanced function has $W(0) = 0$.
-\end{proof}
+Let \(C(X)\) count the covered odd dimensions \(7\le n\le X\). The exact criterion connects \(C(X)\) with the number of ones in initial segments of the binary expansion of \(\sqrt2\). A short digit-counting argument, adapted from \cite{BBCP2004}, gives an unconditional lower bound.
 
-\begin{corollary}\label{cor:rigid}
-Let $n = 2m + 1 \ge 7$ be covered, and let $F$ be any Boolean function on $n$ variables with $\nl(F) \ge \mathrm{parsevalBalNL}(m)$. Then $W_F(a) \ne 0$ for all $a$. If $b_{m+1} = 1$ (Tier~A), then moreover
+\begin{theorem}\label{thm:count}
+For every odd \(X\ge7\),
 \[
-  W_F(a) \;\equiv\; 2^k \pmod{2^{k+1}} \quad \text{for all } a, \qquad k = v_2(B_{\mathrm{bal}}) = 2 + v_2\bigl(q(m)+1\bigr).
+ C(X)\ge \frac{\sqrt{4X-19}-3}{2}.
 \]
-\end{corollary}
-
-\begin{proof}
-The first claim follows from Lemma~\ref{lem:twist} and Corollary~\ref{cor:digits}. For the second, the condition $\nl(F) \ge \mathrm{parsevalBalNL}(m)$ means $|W_F| \le B_{\mathrm{bal}}$. By Theorem~\ref{thm:A-exact} we have $D = N - (B-2)^2 > 0$, hence $D \ge 4s - 4 > 2s - 4$. This is the hypothesis~\eqref{eq:tierA-unc} of Theorem~\ref{thm:unconstrained}, together with $(B-2)^2 < N$.
-\end{proof}
-
-Theorem~4.2 of version~2 is the special case $k = 2$, at the $0 \to 1$ transitions $b_m = 0$, $b_{m+1} = 1$. Among Tier~A dimensions with $n \le 20{,}001$, the valuation $k$ ranges over $2, \dots, 16$, with frequencies close to $2^{-(k-1)}$.
-
-\subsection{How many dimensions are covered}
-Let $C(X)$ be the number of covered odd $n$ with $7 \le n \le X$.
-
-\begin{theorem}[Quantitative coverage]\label{thm:count}
-For every odd $X \ge 7$,
-\[
-  C(X) \;\ge\; \frac{\sqrt{4X - 19} - 3}{2}, \qquad\text{so}\qquad \liminf_{X \to \infty} \frac{C(X)}{\sqrt X} \;\ge\; 1 .
-\]
+In particular, \(\liminf_{X\to\infty} C(X)/\sqrt X\ge1\).
 \end{theorem}
 
 \begin{proof}
-By Corollary~\ref{cor:digits}, $C(X)$ is at least the number of $j$ with $4 \le j \le J = (X+1)/2$ and $b_j = 1$. Since $q(2) = 1$ and $q(3) = 2$, this number is $h - 1$, where $h$ is the number of $1$-bits of $q(J)$.
+Put \(J=(X+1)/2\) and \(Q=q_J\). If \(h\) is the number of ones in \(Q\), then \(C(X)\ge h-1\): every \(b_j=1\) with \(4\le j\le J\) contributes the dimension \(2j-1\) by \eqref{eq:digits}, and the two initial bits are \(b_2=1,\ b_3=0\).
 
-Put $Q = q(J) = \lfloor 2^{J-2}\sqrt2 \rfloor$. From $2^{J-2}\sqrt2 - 1 < Q$ we get $0 < 2^{2J-3} - Q^2 < 2^{J-1}\sqrt2 < 2^J$. Hence $Q^2 = (2^{2J-3} - 2^J) + e$ with $0 < e < 2^J$. The first term has $1$-bits exactly in positions $J, \dots, 2J - 4$, and adding $e < 2^J$ does not touch them, so $Q^2$ has at least $J - 3$ one-bits.
-
-On the other hand, if $Q = \sum_{i=1}^h 2^{a_i}$, then $Q^2 = \sum_i 2^{2a_i} + \sum_{i<i'} 2^{a_i + a_{i'} + 1}$ is a sum of $h(h+1)/2$ powers of two. The number of $1$-bits is subadditive, so $h(h+1)/2 \ge J - 3$. Solving gives $h \ge (\sqrt{8J - 23} - 1)/2$, and $8J - 23 = 4X - 19$.
+Set \(T=2^{J-2}\sqrt2\). Since \(T-1<Q<T\), we have \(0<T^2-Q^2<2T<2^J\). Therefore
+\[
+ Q^2=\bigl(2^{2J-3}-2^J\bigr)+e,\qquad 0<e<2^J.
+\]
+The first term has a one in each position \(J,\dots,2J-4\), with positions numbered from zero. Adding \(e\) leaves these \(J-3\) ones unchanged. On the other hand, if \(Q=\sum_{i=1}^h2^{a_i}\), then
+\[
+ Q^2=\sum_{i=1}^h2^{2a_i}+\sum_{i<i'}2^{a_i+a_{i'}+1}.
+\]
+Binary carrying can only decrease the number of summands, so \(J-3\le h(h+1)/2\). Solving for \(h\) and using \(C(X)\ge h-1\) gives the bound. For real \(X\), replacing it by the largest odd integer at most \(X\) gives the same lower limit.
 \end{proof}
 
-This adapts the argument of~\cite{BBCP2004} for the number of $1$-bits of $\sqrt2$. The bound is far from the truth: $C(8001) = 2{,}486$ and $C(20{,}001) = 6{,}249$, against lower bounds $87$ and $139$. Empirically, the covered share stays near $\tfrac58$:
+\subsection{Small dimensions and finite counts}
 
-\begin{center}
+Table~\ref{tab:small} gives all covered odd dimensions from \(7\) to \(41\). It records the full-spectrum test whenever that test applies and records the hyperplane test for \(n=27,33\), where the full-spectrum inequality fails. The other odd dimensions in this interval are \(11,15,19,21,23,25,31\).
+
+For example, \(B_{13}=11{,}588\) in dimension \(27\), and
+\[
+  11{,}585^2 < 2^{27} < 11{,}586^2.
+\]
+Thus the peak lies between \(2\) and \(3\) above \(\sqrt{2^{27}}\). The shifted peak \(11{,}584=2^6\cdot181\) satisfies the hyperplane hypothesis, so this gives an exclusion available only from the hyperplane test.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+ \(n\) & \(B_m\) & Excluded \(\Lambda_m\) & Upper bound for \(\nlbal(n)\) & Test used\\
+\midrule
+\(7\)  & \(12\)          & \(58\)                   & \(56\)                   & Full spectrum, \(k=2\)\\
+\(9\)  & \(24\)          & \(244\)                  & \(242\)                  & Full spectrum, \(k=3\)\\
+\(13\) & \(92\)          & \(4{,}050\)              & \(4{,}048\)              & Full spectrum, \(k=2\)\\
+\(17\) & \(364\)         & \(65{,}354\)             & \(65{,}352\)             & Full spectrum, \(k=2\)\\
+\(27\) & \(11{,}588\)    & \(67{,}103{,}070\)       & \(67{,}103{,}068\)       & Hyperplane, \(r=6\)\\
+\(29\) & \(23{,}172\)    & \(268{,}423{,}870\)      & \(268{,}423{,}868\)      & Full spectrum, \(k=2\)\\
+\(33\) & \(92{,}684\)    & \(4{,}294{,}920{,}954\)  & \(4{,}294{,}920{,}952\)  & Hyperplane, \(r=3\)\\
+\(35\) & \(185{,}364\)   & \(17{,}179{,}776{,}502\) & \(17{,}179{,}776{,}500\) & Full spectrum, \(k=2\)\\
+\(37\) & \(370{,}728\)   & \(68{,}719{,}291{,}372\) & \(68{,}719{,}291{,}370\) & Full spectrum, \(k=3\)\\
+\(39\) & \(741{,}456\)   & \(274{,}877{,}536{,}216\)& \(274{,}877{,}536{,}214\)& Full spectrum, \(k=4\)\\
+\(41\) & \(1{,}482{,}912\)& \(1{,}099{,}510{,}886{,}320\)& \(1{,}099{,}510{,}886{,}318\)& Full spectrum, \(k=5\)\\
+\bottomrule
+\end{tabular}
+\caption{Balanced Parseval exclusions for \(7\le n\le41\), with the valuation used in each proof.}
+\label{tab:small}
+\end{table}
+
+The first two bounds recover consequences of the covering radii of \(\mathrm{RM}(1,7)\) and \(\mathrm{RM}(1,9)\) \cite{Mykkeltveit1980,WangLouWang2026,Li2026}. In dimension nine, the separate balanced result yields the stronger value \(\nlbal(9)=240\) \cite{Shittu2026nl242}. Here both dimensions illustrate the same general argument used at the larger indices.
+
+The exact digit rule also gives the finite counts in Table~\ref{tab:counts}. The values through \(20{,}001\) can be computed using the integer recurrence of Section~\ref{sec:infinite}. In this range the full-spectrum test uses valuations \(2\) through \(16\).
+
+\begin{table}[htbp]
+\centering
 \small
 \begin{tabular}{@{}rrrr@{}}
 \toprule
-Odd $n$ up to & Covered & Share & Theorem~\ref{thm:count} bound \\
+ \(X\) & Covered / odd dimensions & Share & Integer lower bound from Theorem~\ref{thm:count}\\
 \midrule
-$41$ & $11 / 18$ & $61.1\%$ & $4$ \\
-$201$ & $68 / 98$ & $69.4\%$ & $12$ \\
-$1{,}001$ & $319 / 498$ & $64.1\%$ & $30$ \\
-$8{,}001$ & $2{,}486 / 3{,}998$ & $62.2\%$ & $87$ \\
-$20{,}001$ & $6{,}249 / 9{,}998$ & $62.5\%$ & $139$ \\
+\(41\)        & \(11/18\)             & \(61.1\%\) & \(5\)\\
+\(201\)       & \(68/98\)             & \(69.4\%\) & \(13\)\\
+\(1{,}001\)   & \(319/498\)           & \(64.1\%\) & \(31\)\\
+\(8{,}001\)   & \(2{,}486/3{,}998\)   & \(62.2\%\) & \(88\)\\
+\(20{,}001\)  & \(6{,}249/9{,}998\)   & \(62.5\%\) & \(140\)\\
 \bottomrule
 \end{tabular}
-\end{center}
-
-By Corollary~\ref{cor:digits}, the covered share tends to $\tfrac12 + \tfrac18 = \tfrac58$ if the digit $1$ and the block $001$ occur among the binary digits of $\sqrt2$ with their expected frequencies $\tfrac12$ and $\tfrac18$. That follows from base-$2$ normality of $\sqrt2$, which is open. Unconditional results on the digits of $\sqrt2$ are much weaker than normality. Theorem~\ref{thm:count} turns the classical $\sqrt{X}$-order lower bound for the number of $1$-bits~\cite{BBCP2004} into a statement about coverage. Any improvement on that digit bound would improve Theorem~\ref{thm:count} at once.
-
-\begin{remark}
-Theorems~\ref{thm:A-exact} and~\ref{thm:B-exact} show that the two cascades are equivalent to the quadratic conditions $(B-2)^2 < N$ and $(B-3)^2 < N$. These say that the balanced peak exceeds $\sqrt N$ by more than $2$ (respectively $3$). Theorem~\ref{thm:limit} shows that they can never reach a second level. An obstruction that removes more than $2$ from the ceiling, or covers the gap patterns $000$, $100$ and $101$, must use information beyond the $2$-adic Reed--Muller cascade and a single hyperplane descent.
-\end{remark}
-
-\section{Kernel-Verified Corollaries and Lean~4.15.0 Audit}
-All results of Sections 2--5 except the counting bound of Theorem~\ref{thm:count} are formalized and machine-checked in the single standalone file \code{GeneralOddParseval.lean} ($3{,}127$ lines, zero Mathlib, zero external imports, zero \code{sorry}, zero \code{native\_decide}, zero \code{set\_option}). Table~\ref{tab:corollaries} lists the eleven concrete odd-dimension balanced Parseval exclusions verified directly in the Lean~4.15.0 kernel, and Table~\ref{tab:v3lean} maps the results of Section~5 to their Lean names. The digit $b_j$ appears in Lean as \code{sqrtStep j \% 2}. Theorem~\ref{thm:count} is proved on paper only; the exact checks behind it (all odd $n \le 20{,}001$) are in \code{v3\_checks.py}.
-
-\begin{table}[h]
-\centering
-\begin{tabular}{ll}
-\toprule
-Result & Lean theorem \\
-\midrule
-Theorem~\ref{thm:A-exact} & \code{tierA\_exact\_criterion} \\
-Theorem~\ref{thm:B-exact} & \code{tierB\_exact\_criterion} \\
-Theorem~\ref{thm:limit} & \code{cascade\_gain\_at\_most\_two} \\
-Corollary~\ref{cor:digits} & \code{exact\_coverage}, \code{digit\_criterion\_beats\_balanced\_parseval} \\
-Lemma~\ref{lem:twist}, Corollary~\ref{cor:rigid} & \code{covered\_dimension\_zero\_free}, \code{tierA\_dimension\_residue} \\
-\bottomrule
-\end{tabular}
-\caption{The results of Section~5 in \texttt{GeneralOddParseval.lean}.}
-\label{tab:v3lean}
+\caption{Exact coverage counts and the ceiling of the analytical lower bound. The denominator counts odd dimensions from \(7\) to \(X\).}
+\label{tab:counts}
 \end{table}
 
-\begin{table}[h]
+\subsection{Scope of the bounds}
+
+The two conditions in \eqref{eq:digits} are disjoint. If the digit \(1\) and the block \(001\) occur with frequencies \(1/2\) and \(1/8\) in the binary expansion of \(\sqrt2\), the covered share tends to \(5/8\). Base-two normality would imply these frequencies. The unconditional conclusions here use irrationality for the infinite family with residue \(4\bmod 8\), and the count of ones for Theorem~\ref{thm:count}.
+
+The full-spectrum criterion is \(B_m-\sqrt N<2\). The hyperplane condition is \(B_m-\sqrt N<3\) together with \(8\mid B_m-4\). In particular, the hyperplane adds precisely the block \(001\), where \(2<B_m-\sqrt N<3\). The uncovered blocks \(000,100,101\) describe the limit of these energy estimates. The attainability of \(\Lambda_m\) in a given uncovered dimension requires separate information.
+
+\paragraph{Acknowledgments.}
+Gemini Neon (Google) assisted with the formalization and contributed ideas. Claude Opus 5.5 (Anthropic) prepared the Lean statement and solution files and the comparison and verification scripts. OpenAI Codex assisted with the exposition and checking of this version.
+
+\appendix
+\section{Formalization and reproducibility}\label{app:lean}
+
+The companion proof is the original v3.0.0 Lean~4.15.0 release \cite{Artifact}. Table~\ref{tab:lean} identifies the declarations corresponding to the mathematical argument. The proof file uses Lean core. The release supplies a separate statement file and a comparator that checks the corresponding proofs against those statements and their definitions.
+
+\begin{table}[htbp]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}rrrccl@{}}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.32\linewidth}Y@{}}
 \toprule
-$n$ & Excluded $\mathrm{parsevalBalNL}$ & Proved $\nlbal(n) \le$ & Peak $B$ & Method & Lean Theorem \\
+Mathematical result & Declarations in \texttt{GeneralOddParseval.lean}\\
 \midrule
-7  & 58 & 56 & 12 & Tier A ($k=2$) & \texttt{no\_balanced\_7var\_nl58} \\
-9  & 244 & 242 & 24 & Tier A ($k=3$) & \texttt{no\_balanced\_9var\_nl244} \\
-13 & 4{,}050 & 4{,}048 & 92 & Tier A ($k=2$) & \texttt{no\_balanced\_13var\_nl4050} \\
-17 & 65{,}354 & 65{,}352 & 364 & Tier A ($k=2$) & \texttt{no\_balanced\_17var\_nl65354} \\
-27 & 67{,}103{,}070 & 67{,}103{,}068 & 11{,}588 & Tier B ($r=6$) & \texttt{no\_balanced\_27var\_nl67103070} \\
-29 & 268{,}423{,}870 & 268{,}423{,}868 & 23{,}172 & Tier A ($k=2$) & \texttt{no\_balanced\_29var\_nl268423870} \\
-33 & 4{,}294{,}920{,}954 & 4{,}294{,}920{,}952 & 92{,}684 & Tier B ($r=3$) & \texttt{no\_balanced\_33var\_nl4294920954} \\
-35 & 17{,}179{,}776{,}502 & 17{,}179{,}776{,}500 & 185{,}364 & Tier A ($k=2$) & \texttt{no\_balanced\_35var\_nl17179776502} \\
-37 & 68{,}719{,}291{,}372 & 68{,}719{,}291{,}370 & 370{,}728 & Tier A ($k=3$) & \texttt{no\_balanced\_37var\_nl68719291372} \\
-39 & 274{,}877{,}536{,}216 & 274{,}877{,}536{,}214 & 741{,}456 & Tier A ($k=4$) & \texttt{no\_balanced\_39var\_nl274877536216} \\
-41 & 1{,}099{,}510{,}886{,}320 & 1{,}099{,}510{,}886{,}318 & 1{,}482{,}912 & Tier A ($k=5$) & \texttt{no\_balanced\_41var\_nl1099510886320} \\
+Parseval and the exact peak, Section~\ref{sec:prelim}
+ & \path{walshBool_parseval}, \path{parsevalBalPeak_exact}\\
+Difference divisibility and minimum weight, Lemmas~\ref{lem:diff} and \ref{lem:rm}
+ & \path{diffs_walshBool_dvd}, \path{rm_min_distance}\\
+Full-spectrum test, Theorem~\ref{thm:full}
+ & \path{unconstrained_exact_residue}, \path{balanced_tierA_no_nl}\\
+Hyperplane test, Theorem~\ref{thm:half}
+ & \path{balanced_tierB_no_nl}\\
+Infinite families, Theorem~\ref{thm:main}
+ & \path{infinitely_many_odd_beat_balanced_parseval}, \path{infinitely_many_odd_unconstrained_zero_free}\\
+Individual criteria and peak limitation, Propositions~\ref{prop:A}--\ref{prop:limit}
+ & \path{tierA_exact_criterion}, \path{tierB_exact_criterion}, \path{cascade_gain_at_most_two}\\
+Exact coverage and exclusion, Theorem~\ref{thm:coverage}
+ & \path{exact_coverage}, \path{digit_criterion_beats_balanced_parseval}\\
+Zero-free spectra and residue in covered dimensions
+ & \path{covered_dimension_zero_free}, \path{tierA_dimension_residue}\\
 \bottomrule
-\end{tabular}
-\caption{Eleven concrete odd-dimension balanced Parseval exclusions verified in \texttt{GeneralOddParseval.lean}.}
-\label{tab:corollaries}
+\end{tabularx}
+\caption{Correspondence between the paper and the Lean proof.}
+\label{tab:lean}
 \end{table}
 
-To reproduce the entire verification independently with Lean~4.15.0 installed, run \code{./verify.sh} (or simply \code{lean GeneralOddParseval.lean}). All $24$ audited theorems depend strictly on standard Lean~4 core axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), with zero custom axioms and zero unchecked reductions. The package also includes \code{ChallengeDefs.lean}, \code{Challenge.lean} and \code{Solution.lean}: the first two state all $24$ theorems over elementary definitions, and a comparator check confirms that \code{Solution.lean} proves exactly those statements.
+The shared energy bound in Lemma~\ref{lem:energy} presents the successive-residue arguments used by the full-spectrum and hyperplane proofs in a common form. The finite-difference divisibility used in those arguments is formalized with the order restriction \(j+1\le n\). Lean expresses \(\nl(F)\ge\ell\) via distances to affine functions and uses \path{sqrtStep j} for \(q_j\), so the criterion operates entirely on integer data. The eleven exclusions of Table~\ref{tab:small} also have individual declarations. Theorem~\ref{thm:count} and the coverage totals of Table~\ref{tab:counts} are given respectively by the mathematical counting argument and an exact-integer evaluation of the criterion.
+
+Run \path{./verify.sh} in the companion release directory with Lean~4.15.0 and Python~3. The script checks the Lean file hashes, compiles the proof, and compares the 24 audited statements. It also checks that the audited theorems use only \path{propext}, \path{Classical.choice}, and \path{Quot.sound}. The auxiliary calculation \path{analysis/v3_checks.py}, run with argument \(10000\), evaluates coverage through dimension \(20{,}001\) and checks the energy inequalities at the Parseval peak in this range. It also tests a finite sample of larger peaks. Proposition~\ref{prop:limit} proves the assertion for every admissible larger peak.
 
 \begin{thebibliography}{9}
-\bibitem{Carlet2021} C.~Carlet, \emph{Boolean Functions for Cryptography and Coding Theory}, Cambridge University Press, 2021.
-\bibitem{MacWilliamsSloane1977} F.~J.~MacWilliams and N.~J.~A.~Sloane, \emph{The Theory of Error-Correcting Codes}, North-Holland, 1977.
-\bibitem{Mykkeltveit1980} J.~Mykkeltveit, \emph{The covering radius of the $(128,8)$ Reed--Muller code is $56$}, IEEE Trans.\ Inform.\ Theory 26 (1980), 359--362.
-\bibitem{Shittu2026nl242} D.~A.~Shittu, \emph{No Balanced $9$-Variable Boolean Function Has Nonlinearity $242$: Spectral-Phase Obstructions, Formalized Exclusions, and Exact Certificates}, Zenodo DOI: \texttt{10.5281/zenodo.24447815}, 2026.
-\bibitem{BBCP2004} D.~H.~Bailey, J.~M.~Borwein, R.~E.~Crandall and C.~Pomerance, \emph{On the binary expansions of algebraic numbers}, J.\ Th\'eor.\ Nombres Bordeaux 16 (2004), 487--518.
-\end{thebibliography}
+\bibitem{BBCP2004}
+D.~H. Bailey, J.~M. Borwein, R.~E. Crandall, and C. Pomerance,
+\emph{On the binary expansions of algebraic numbers},
+J. Th\'eor. Nombres Bordeaux 16 (2004), 487--518.
+\href{https://doi.org/10.5802/jtnb.457}{doi:10.5802/jtnb.457}.
 
+\bibitem{Carlet2021}
+C. Carlet,
+\emph{Boolean Functions for Cryptography and Coding Theory},
+Cambridge University Press, 2021.
+
+\bibitem{Li2026}
+Y. Li,
+\emph{The covering radius of the first-order Reed--Muller code in nine variables is \(242\)},
+\href{https://arxiv.org/abs/2611.00890}{arXiv:2611.00890}, 2026.
+
+\bibitem{MacWilliamsSloane1977}
+F.~J. MacWilliams and N.~J.~A. Sloane,
+\emph{The Theory of Error-Correcting Codes},
+North-Holland, 1977.
+
+\bibitem{Mykkeltveit1980}
+J. Mykkeltveit,
+\emph{The covering radius of the \((128,8)\) Reed--Muller code is \(56\)},
+IEEE Trans. Inform. Theory 26 (1980), 359--362.
+
+\bibitem{Shittu2026nl242}
+D.~A. Shittu,
+\emph{No balanced \(9\)-variable Boolean function has nonlinearity \(242\): Spectral-phase obstructions, formalized exclusions, and exact certificates},
+2026. \href{https://doi.org/10.5281/zenodo.24447815}{doi:10.5281/zenodo.24447815}.
+
+\bibitem{Artifact}
+D.~A. Shittu,
+\emph{Unconditional Infinite Families of Odd Dimensions Beating the Balanced Parseval Bound and Forcing Zero-Free Walsh Spectra},
+preprint and Lean artifact, v3.0.0, 2026.
+\href{https://doi.org/10.5281/zenodo.24658042}{doi:10.5281/zenodo.24658042}.
+
+\bibitem{WangLouWang2026}
+Q. Wang, Y. Lou, and Z. Wang,
+\emph{The covering radius of the Reed--Muller code \(\mathrm{RM}(1,9)\) is \(242\)},
+\href{https://arxiv.org/abs/2610.17871}{arXiv:2610.17871}, 2026.
+\end{thebibliography}
 \end{document}

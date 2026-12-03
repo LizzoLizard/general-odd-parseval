@@ -1,4 +1,4 @@
-# Unconditional Infinite Families of Odd Dimensions Beating the Balanced Parseval Bound and Forcing Zero-Free Walsh Spectra
+# The Balanced Parseval Bound and Zero-Free Walsh Spectra in Odd Dimensions
 
 [![lean](https://github.com/LizzoLizard/general-odd-parseval/actions/workflows/lean.yml/badge.svg)](https://github.com/LizzoLizard/general-odd-parseval/actions/workflows/lean.yml)
 ![Lean 4.15.0](https://img.shields.io/badge/Lean-4.15.0-blue)
@@ -10,15 +10,24 @@
 Project page: https://lizzolizard.github.io/general-odd-parseval/
 
 **Author:** Daniel Ayomide Shittu, Rowan University (`ologicstudy@gmail.com`)  
-**Archive:** https://doi.org/10.5281/zenodo.24656329 (all versions; v1.0.0: 10.5281/zenodo.24656330, v2.0.0: 10.5281/zenodo.24656965, v3.0.0: 10.5281/zenodo.24658042)  
+**Current preprint:** [v3.1.0](https://doi.org/10.5281/zenodo.24772680)
+
+**Archive:** [All versions](https://doi.org/10.5281/zenodo.24656329) · [v1.0.0](https://doi.org/10.5281/zenodo.24656330) · [v2.0.0](https://doi.org/10.5281/zenodo.24656965) · [v3.0.0](https://doi.org/10.5281/zenodo.24658042)
+
 **Formal verification:** standalone Lean 4.15.0, no Mathlib, no imports in the proof file, no `sorry`,
 no `native_decide`, no `set_option`, no custom axioms.
+
+Version 3.1.0 presents the full-spectrum and hyperplane tests through a common energy bound,
+adds two proof diagrams, and restores the order restriction in the printed Walsh difference lemma.
+The companion proof is the Lean formalization released with v3.0.0. Appendix A maps the spectral
+exclusions and digit criteria to their Lean declarations.
 
 ## Contents
 
 | Path | What it is |
 |---|---|
 | `paper/paper.tex`, `paper/paper.pdf` | The preprint (CC BY 4.0, see `paper/LICENSE`). |
+| `paper/revision-notes.md` | Section correspondence with v3.0.0, proof dependencies, and replay instructions. |
 | `lean/GeneralOddParseval.lean` | The proof (3,127 lines, 24 public theorems). |
 | `lean/ChallengeDefs.lean` | The definitions used in the statements: Boolean vectors, Hamming distance, affine functions, balanced, nonlinearity, Walsh transform, `sqrtStep`, the balanced Parseval ceiling. No imports. |
 | `lean/Challenge.lean` | The 24 statements, each with `sorry`. Together with `ChallengeDefs.lean` this is everything a reader has to trust. |
@@ -75,8 +84,8 @@ Version 3 answers this exactly. Writing b_j for the last bit of ⌊2^(j−2)√2
 - **Counting (paper only):** at least (√(4X − 19) − 3)/2 odd n ≤ X are covered.
 - **Data:** 6,249 of the 9,998 odd n with 7 ≤ n ≤ 20,001 are covered (62.5%). Up to 41 the covered n are
   exactly the eleven listed above; 11, 15, 19, 21, 23, 25 and 31 are not.
-- **Density:** if the binary digits of √2 behave like random bits, the share tends to 1/2 + 1/8 = 5/8.
-  Proving that would need base-2 normality of √2, which is open.
+- **Density:** if the two relevant blocks in the binary expansion of √2 have their expected
+  frequencies, the share tends to 1/2 + 1/8 = 5/8. Base-2 normality of √2 would suffice.
 
 The exact checks are in `analysis/v3_checks.py`.
 
@@ -121,6 +130,7 @@ With Lake you can also run `lake build` and then `lean/check_comparator.sh`.
 Huge thanks to Gemini Neon (Google), which helped enormously with the formalization and contributed
 ideas, while I did the reasoning. Claude Opus 5.5 (Anthropic) created `ChallengeDefs.lean`,
 `Challenge.lean` and `Solution.lean`, together with the comparator and verification scripts.
+OpenAI Codex assisted with the exposition and checking of the revised manuscript.
 
 ## License
 
@@ -131,9 +141,9 @@ Paper (`paper/`): CC BY 4.0, see `paper/LICENSE`. Code (Lean files and scripts):
 ```bibtex
 @misc{shittu2026oddparseval,
   author = {Shittu, Daniel Ayomide},
-  title  = {Unconditional Infinite Families of Odd Dimensions Beating the Balanced {P}arseval Bound and Forcing Zero-Free {W}alsh Spectra},
+  title  = {The Balanced {P}arseval Bound and Zero-Free {W}alsh Spectra in Odd Dimensions},
   year   = {2026},
-  doi    = {10.5281/zenodo.24656329},
-  note   = {Preprint. Paper and Lean 4 proof}
+  doi    = {10.5281/zenodo.24772680},
+  note   = {Preprint, version 3.1.0. Paper and Lean 4 proof}
 }
 ```

@@ -1,8 +1,8 @@
 {
-  "title": "Unconditional Infinite Families of Odd Dimensions Beating the Balanced Parseval Bound and Forcing Zero-Free Walsh Spectra (paper and Lean 4 proof)",
+  "title": "The Balanced Parseval Bound and Zero-Free Walsh Spectra in Odd Dimensions",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "description": "For infinitely many odd n = 2m + 1, no balanced Boolean function on n variables reaches the balanced Parseval nonlinearity ceiling 2^(2m) − 2(⌊2^(m−2)√2⌋ + 1), and for infinitely many odd n every Boolean function (balanced or not) reaching that ceiling has W_F(a) ≡ 4 (mod 8) for all a, so its Walsh spectrum has no zeros. Both follow from general 2-adic Reed–Muller cascade theorems (Tier A and Tier B), which also give explicit bounds for n = 7, 9, 13, 17, 27, 29, 33, 35, 37, 39 and 41. The cases n = 7 (Mykkeltveit, 1980) and n = 9 (covering radius of RM(1,9), arXiv:2610.17871; superseded by nl_bal(9) = 240, doi:10.5281/zenodo.24447815) were already known and are reproved here. Version 3 proves exactly which odd dimensions the two theorems cover: writing b_j for the last binary digit of ⌊2^(j−2)√2⌋, the balanced Parseval ceiling in dimension n = 2m + 1 ≥ 7 is excluded if and only if b_(m+1) = 1 (Tier A) or (b_m, b_(m+1), b_(m+2)) = (0, 0, 1) (Tier B), and no larger peak ever helps, so neither theorem improves the ceiling by more than 2. At least (√(4X − 19) − 3)/2 odd n ≤ X are covered. In every covered dimension every Boolean function reaching the ceiling has a zero-free Walsh spectrum, and in Tier A dimensions W_F(a) ≡ 2^k (mod 2^(k+1)). All of this except the counting bound is formalized in Lean (24 audited theorems). Contains the paper and a complete Lean 4 proof (no Mathlib, no sorry, standard axioms only) with a comparator-checked Challenge/Solution pair. The paper is licensed CC BY 4.0; the code is MIT.",
+  "description": "Parseval’s identity and divisibility by four give an upper bound on the nonlinearity of balanced Boolean functions in odd dimension. The paper proves that the bound can be decreased by two in infinitely many dimensions. In an infinite family of the same dimensions, every Boolean function whose nonlinearity is at least the original bound has all Walsh coefficients congruent to 4 modulo 8. The proof uses finite differences and Reed–Muller minimum weight to bound the square sum on the full Walsh spectrum or on a hyperplane where the coefficients are divisible by eight. Binary digits of √2 determine exactly which dimensions the two tests cover. In every covered dimension, a Boolean function reaching the original bound has a zero-free Walsh spectrum. Version 3.1.0 rewrites the mathematical exposition, adds two proof diagrams, and restores the condition on the order of Walsh differences already present in the Lean proof. Appendix A maps the spectral exclusions and digit criteria to the Lean declarations and distinguishes the counting argument and exact integer computations. The archive includes the PDF, LaTeX source, and the Lean 4.15.0 proof from version 3.0.0. The paper is licensed CC BY 4.0 and the code is MIT.",
   "creators": [
     {
       "name": "Shittu, Daniel Ayomide",
@@ -38,5 +38,5 @@
       "scheme": "url"
     }
   ],
-  "version": "v3.0.0"
+  "version": "v3.1.0"
 }
